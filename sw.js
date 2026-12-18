@@ -1,1 +1,46 @@
-const CACHE='vocab-lab-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./data.js','./manifest.json','./icon-192.png','./icon-512.png']))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+const CACHE = "vocab-lab-v2";
+const files = [
+  "./",
+  "./index.html",
+  "./data.js",
+  "./art.js",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+];
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(
+        files.map(
+          (file) =>
+            new Request(new URL(file, self.location.href), { cache: "reload" }),
+        ),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      await caches.delete("vocab-lab-v1");
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  if (
+    event.request.method === "GET" &&
+    new URL(event.request.url).origin === location.origin
+  )
+    event.respondWith(
+      caches
+        .open(CACHE)
+        .then(
+          async (cache) =>
+            (await cache.match(event.request)) || fetch(event.request),
+        ),
+    );
+});
