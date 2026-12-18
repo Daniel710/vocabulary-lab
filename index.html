@@ -1,3 +1,458 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173c36"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Vocabulary Lab</title><style> *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#173c36;font:16px system-ui}main{max-width:600px;margin:auto;padding:24px 18px 40px}h1{font-size:32px;letter-spacing:-1.5px;margin:8px 0}h2{margin:8px 0}small,p{color:#536760}button,select,input{font:inherit;padding:12px;border:1px solid #cdd8cf;border-radius:12px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.5}.primary,.active{background:#173c36;color:white}nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.topics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topic{text-align:left;min-height:105px}.topic b{display:block;margin:8px 0}.card{background:white;border:1px solid #e0e5dc;border-radius:24px;padding:20px;margin:14px 0}.visual{background:#e9efe5;border-radius:18px;height:155px;display:grid;place-items:center;font-size:78px}.visual svg{width:130px;height:130px}.options{display:grid;gap:8px}.correct{background:#d3f1d9}.wrong{background:#fbdedb}progress{width:100%;accent-color:#39765b}input{width:100%;margin:5px 0}a{color:#173c36}#notice{font-size:13px} .word{font-size:36px;text-align:center} .center{text-align:center} </style><main><small>YOUR ENGLISH STUDIO</small><h1>Vocabulary Lab</h1><div id="app"></div><p id="notice" aria-live="polite"></p></main><script src="data.js"></script><script>
-const $=id=>document.getElementById(id), app=$('app');let store={custom:{},known:{},scores:{}};try{Object.assign(store,JSON.parse(localStorage.getItem('vocabLab2')||'{}'))}catch{};let level='B2',topic='',mode='learn',i=0,answered=false,score=0,choices=[];const save=()=>{try{localStorage.setItem('vocabLab2',JSON.stringify(store))}catch{$('notice').textContent='Storage unavailable in this browser.'}};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const key=()=>level+'|'+topic;const words=()=>[...(DATA[level]?.[topic]||[]),...(store.custom[key()]||[])];const topics=()=>[...new Set([...Object.keys(DATA[level]||{}),...Object.keys(store.custom).filter(k=>k.startsWith(level+'|')).map(k=>k.split('|')[1])])];function speak(word,rate=1){if(!('speechSynthesis'in window)){ $('notice').textContent='Audio unavailable in this browser.';return}let u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=rate;u.onerror=()=>{$('notice').textContent='Audio could not play. Try Safari or another browser.'};speechSynthesis.cancel();speechSynthesis.speak(u)}function home(){topic='';app.innerHTML=`<p>Choose your level and a topic.</p><nav>${['A1','A2','B1','B2','C1'].map(l=>`<button data-level="${l}" class="${l===level?'active':''}">${l}</button>`).join('')}</nav><div class="topics">${topics().map(t=>`<button class="topic" data-topic="${esc(t)}">${ICONS[t]||'📚'}<b>${esc(t)}</b><small>${(DATA[level]?.[t]||[]).length+(store.custom[level+'|'+t]||[]).length} words · ${store.scores[level+'|'+t]??'–'} best</small></button>`).join('')}</div><div class="row"><button id="add">＋ Add words / topic</button></div><small>Saved words: ${Object.keys(store.known).length}</small>`;app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;home()});app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;start('learn')});$('add').onclick=addForm}function start(m){mode=m;i=0;score=0;answered=false;render()}function shuffle(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}function render(){let w=words()[i];if(!w){finish();return}let [en,es,emoji,example]=w;let quiz=mode==='quiz';if(!answered)choices=shuffle([en,...shuffle(words().filter(x=>x[0]!==en)).slice(0,3).map(x=>x[0])]);app.innerHTML=`<button id="home">← Topics</button><h2>${esc(topic)}</h2><nav><button id="learn" class="${!quiz?'active':''}">Learn</button><button id="quiz" class="${quiz?'active':''}">Challenge</button></nav><small>${level} · ${i+1} of ${words().length}${quiz?' · Score '+score:''}</small><progress value="${i+1}" max="${words().length}"></progress><div class="card"><div class="visual">${esc(emoji||'💬')}</div><div class="center"><h2 class="word">${quiz?'What is the word?':esc(en)}</h2><p>${esc(es)}</p></div>${quiz?`<div class="options">${choices.map(c=>`<button data-answer="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:`<p class="center">${esc(example||'')}</p>`}<p id="feedback" aria-live="polite"></p><div class="row"><button id="sound" ${quiz?'disabled':''}>🔊 Listen</button><button id="slow" ${quiz?'disabled':''}>🐢 Slow</button><button id="mark" ${quiz?'disabled':''}>${store.known[key()+'|'+en]?'★ Saved':'☆ Save'}</button></div></div><div class="row"><button id="prev" ${i===0||quiz?'disabled':''}>← Back</button><button id="next" class="primary" ${quiz?'disabled':''}>${i===words().length-1?'Finish':'Next →'}</button></div>`;$('home').onclick=home;$('learn').onclick=()=>start('learn');$('quiz').onclick=()=>start('quiz');$('sound').onclick=()=>speak(en);$('slow').onclick=()=>speak(en,.65);$('mark').onclick=()=>{let k=key()+'|'+en;if(store.known[k])delete store.known[k];else store.known[k]=true;save();$('mark').textContent=store.known[k]?'★ Saved':'☆ Save'};$('prev').onclick=()=>{i--;render()};$('next').onclick=()=>{i++;answered=false;render()};app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let ok=b.dataset.answer===en;if(ok)score++;app.querySelectorAll('[data-answer]').forEach(x=>{x.disabled=true;if(x.dataset.answer===en)x.classList.add('correct')});if(!ok)b.classList.add('wrong');$('feedback').textContent=(ok?'Correct! ':'The answer is ')+en+(example?' — '+example:'');['sound','slow','mark','next'].forEach(id=>$(id).disabled=false);speak(en)})}function finish(){if(mode==='quiz'){store.scores[key()]=Math.max(store.scores[key()]||0,Math.round(score/words().length*100));save()}app.innerHTML=`<div class="card center"><h2>Session complete!</h2><p>${mode==='quiz'?score+' / '+words().length+' correct':'You reviewed '+words().length+' words.'}</p><button id="again">${mode==='quiz'?'Try again':'Start challenge'}</button><button id="home">Topics</button><h3>Speaking practice</h3><p>Copy your practice prompt and paste it into ChatGPT voice mode.</p><button id="copy">Copy practice prompt</button><p><a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a></p></div>`;$('again').onclick=()=>start('quiz');$('home').onclick=home;$('copy').onclick=async()=>{let prompt=`Practice ${level} English pronunciation with me, one word at a time. Give feedback where possible and ask me to use each word in a sentence: ${words().map(w=>w[0]).join(', ')}.`;try{await navigator.clipboard.writeText(prompt);$('notice').textContent='Prompt copied.'}catch{window.prompt('Copy this prompt',prompt)}}}function addForm(){app.innerHTML=`<button id="home">← Topics</button><div class="card"><h2>Add vocabulary · ${level}</h2><form id="form"><label>Topic<input id="t" list="topics" required></label><datalist id="topics">${topics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist><label>English word<input id="en" required></label><label>Spanish meaning<input id="es" required></label><label>Visual emoji (optional)<input id="em"></label><label>Example sentence (optional)<input id="ex"></label><button class="primary">Save word</button></form></div>`;$('home').onclick=home;$('form').onsubmit=e=>{e.preventDefault();let t=$('t').value.trim().replace(/\|/g,' '),en=$('en').value.trim(),es=$('es').value.trim();if(!t||!en||!es)return;let k=level+'|'+t;(store.custom[k]??=[]).push([en,es,$('em').value.trim(),$('ex').value.trim()]);save();home()}}home();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><meta name="theme-color" content="#173c36" /><link
+    rel="manifest"
+    href="manifest.json"
+  /><link rel="apple-touch-icon" href="icon-192.png" /><title>
+    Vocabulary Lab</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #173c36;
+      font: 16px system-ui;
+    }
+    main {
+      max-width: 600px;
+      margin: auto;
+      padding: 24px 18px 40px;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.5px;
+      margin: 8px 0;
+    }
+    h2 {
+      margin: 8px 0;
+    }
+    small,
+    p {
+      color: #536760;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      padding: 12px;
+      border: 1px solid #cdd8cf;
+      border-radius: 12px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    .primary,
+    .active {
+      background: #173c36;
+      color: white;
+    }
+    nav,
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .topics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .topic {
+      text-align: left;
+      min-height: 105px;
+    }
+    .topic b {
+      display: block;
+      margin: 8px 0;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e0e5dc;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 14px 0;
+    }
+    .visual {
+      background: #e9efe5;
+      border-radius: 18px;
+      height: 155px;
+      display: grid;
+      place-items: center;
+      font-size: 78px;
+    }
+    .visual svg {
+      width: 130px;
+      height: 130px;
+    }
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+    .correct {
+      background: #d3f1d9;
+    }
+    .wrong {
+      background: #fbdedb;
+    }
+    progress {
+      width: 100%;
+      accent-color: #39765b;
+    }
+    input {
+      width: 100%;
+      margin: 5px 0;
+    }
+    a {
+      color: #173c36;
+    }
+    #notice {
+      font-size: 13px;
+    }
+    .word {
+      font-size: 36px;
+      text-align: center;
+    }
+    .center {
+      text-align: center;
+    }
+    main {
+      padding: max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      overflow-wrap: anywhere;
+    }
+    button,
+    summary {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    details {
+      border-top: 1px solid #dae3da;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      padding: 11px 0;
+    }
+    details p,
+    ol {
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    ol {
+      padding-left: 22px;
+    }
+    li + li {
+      margin-top: 6px;
+    }
+    .meaning {
+      line-height: 1.45;
+      margin: 8px 0 16px;
+    }
+    #feedback:empty {
+      display: none;
+    }
+    .card .row button {
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 14px;
+    }
+    @media (max-width: 480px) {
+      .card {
+        padding: 14px;
+        margin: 10px 0;
+      }
+      .word {
+        font-size: 28px;
+      }
+      .visual {
+        height: clamp(100px, 17svh, 140px);
+      }
+      .visual svg {
+        height: 100%;
+        max-height: 130px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      nav,
+      .row {
+        margin: 8px 0;
+        gap: 5px;
+      }
+      nav button {
+        flex: 1;
+        padding: 8px;
+      }
+    }
+  </style>
+  <main>
+    <small>YOUR ENGLISH STUDIO</small>
+    <h1>Vocabulary Lab</h1>
+    <div id="app"></div>
+    <p id="notice" aria-live="polite"></p>
+  </main>
+  <script src="data.js"></script>
+  <script src="art.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      app = $("app");
+    let store = { custom: {}, known: {}, scores: {} };
+    try {
+      Object.assign(
+        store,
+        JSON.parse(localStorage.getItem("vocabLab2") || "{}"),
+      );
+    } catch {}
+    let level = "B2",
+      topic = "",
+      mode = "learn",
+      i = 0,
+      answered = false,
+      score = 0,
+      choices = [];
+    const save = () => {
+      try {
+        localStorage.setItem("vocabLab2", JSON.stringify(store));
+      } catch {
+        $("notice").textContent = "Storage unavailable in this browser.";
+      }
+    };
+    const esc = (s) =>
+      String(s).replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    const key = () => level + "|" + topic;
+    const words = () => [
+      ...(DATA[level]?.[topic] || []),
+      ...(store.custom[key()] || []),
+    ];
+    const topics = () => [
+      ...new Set([
+        ...Object.keys(DATA[level] || {}),
+        ...Object.keys(store.custom)
+          .filter((k) => k.startsWith(level + "|"))
+          .map((k) => k.split("|")[1]),
+      ]),
+    ];
+    function speak(word, rate = 1) {
+      if (!("speechSynthesis" in window)) {
+        $("notice").textContent = "Audio unavailable in this browser.";
+        return;
+      }
+      let u = new SpeechSynthesisUtterance(word);
+      u.lang = "en-US";
+      u.rate = rate;
+      u.onerror = () => {
+        $("notice").textContent =
+          "Audio could not play. Try Safari or another browser.";
+      };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+    function home() {
+      topic = "";
+      app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><div class="topics">${topics()
+        .map(
+          (t) =>
+            `<button class="topic" data-topic="${esc(t)}">${ICONS[t] || "📚"}<b>${esc(t)}</b><small>${(DATA[level]?.[t] || []).length + (store.custom[level + "|" + t] || []).length} words · ${store.scores[level + "|" + t] ?? "–"} best</small></button>`,
+        )
+        .join(
+          "",
+        )}</div><div class="row"><button id="add">＋ Add words / topic</button></div><small>Saved words: ${Object.keys(store.known).length}</small>`;
+      app.querySelectorAll("[data-level]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            level = b.dataset.level;
+            home();
+          }),
+      );
+      app.querySelectorAll("[data-topic]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            topic = b.dataset.topic;
+            start("learn");
+          }),
+      );
+      $("add").onclick = () => addForm();
+    }
+    function start(m) {
+      mode = m;
+      i = 0;
+      score = 0;
+      answered = false;
+      render();
+    }
+    function shuffle(a) {
+      return a
+        .map((x) => [Math.random(), x])
+        .sort((a, b) => a[0] - b[0])
+        .map((x) => x[1]);
+    }
+    function render() {
+      let w = words()[i];
+      if (!w) {
+        finish();
+        return;
+      }
+      let [en, es, emoji, example, definition, second, third] = w;
+      const examples = [example, second, third].filter(Boolean);
+      const customIndex = i - (DATA[level]?.[topic]?.length || 0);
+      const picture = emoji
+        ? '<div class="visual">' + esc(emoji) + "</div>"
+        : customIndex < 0
+          ? visual(en)
+          : "";
+      const notes = `<details><summary>Spanish translation</summary><p lang="es">${esc(es)}</p></details>
+${examples.length ? `<details id="examples"><summary>Example sentences</summary><ol>${examples.map((e) => "<li>" + esc(e) + "</li>").join("")}</ol></details>` : ""}`;
+      let quiz = mode === "quiz";
+      if (!answered)
+        choices = shuffle([
+          en,
+          ...shuffle(words().filter((x) => x[0] !== en))
+            .slice(0, 3)
+            .map((x) => x[0]),
+        ]);
+      app.innerHTML = `<button id="home">← Topics</button><h2>${esc(topic)}</h2><nav><button id="learn" class="${!quiz ? "active" : ""}">Learn</button><button id="quiz" class="${quiz ? "active" : ""}">Challenge</button></nav><small>${level} · ${i + 1} of ${words().length}${quiz ? " · Score " + score : ""}</small><progress value="${i + 1}" max="${words().length}"></progress><div class="card">${picture}<div class="center"><h2 class="word">${quiz ? "What is the word?" : esc(en)}</h2>
+<p class="meaning">${esc(definition || "Open the translation for this custom word.")}</p></div>
+${quiz ? `<div class="options">${choices.map((c) => `<button data-answer="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+<div id="notes">${notes}</div>
+${!quiz && customIndex >= 0 ? '<button id="edit">Edit word</button>' : ""}<p id="feedback" aria-live="polite"></p><div class="row"><button id="sound" ${quiz ? "disabled" : ""}>🔊 Listen</button><button id="slow" ${quiz ? "disabled" : ""}>🐢 Slow</button><button id="mark" ${quiz ? "disabled" : ""}>${store.known[key() + "|" + en] ? "★ Saved" : "☆ Save"}</button></div></div><div class="row"><button id="prev" ${i === 0 || quiz ? "disabled" : ""}>← Back</button><button id="next" class="primary" ${quiz ? "disabled" : ""}>${i === words().length - 1 ? "Finish" : "Next →"}</button></div>`;
+      $("home").onclick = home;
+      if (quiz && $("examples")) $("examples").hidden = true;
+      if ($("edit")) $("edit").onclick = () => addForm(customIndex);
+      window.scrollTo(0, 0);
+      $("learn").onclick = () => start("learn");
+      $("quiz").onclick = () => start("quiz");
+      $("sound").onclick = () => speak(en);
+      $("slow").onclick = () => speak(en, 0.65);
+      $("mark").onclick = () => {
+        let k = key() + "|" + en;
+        if (store.known[k]) delete store.known[k];
+        else store.known[k] = true;
+        save();
+        $("mark").textContent = store.known[k] ? "★ Saved" : "☆ Save";
+      };
+      $("prev").onclick = () => {
+        i--;
+        render();
+      };
+      $("next").onclick = () => {
+        i++;
+        answered = false;
+        render();
+      };
+      app.querySelectorAll("[data-answer]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (answered) return;
+            answered = true;
+            let ok = b.dataset.answer === en;
+            if (ok) score++;
+            app.querySelectorAll("[data-answer]").forEach((x) => {
+              x.disabled = true;
+              if (x.dataset.answer === en) x.classList.add("correct");
+            });
+            if (!ok) b.classList.add("wrong");
+            $("feedback").textContent =
+              (ok ? "Correct! " : "The answer is ") + en;
+            if ($("examples")) $("examples").hidden = false;
+            ["sound", "slow", "mark", "next"].forEach(
+              (id) => ($(id).disabled = false),
+            );
+            speak(en);
+          }),
+      );
+    }
+    function finish() {
+      if (mode === "quiz") {
+        store.scores[key()] = Math.max(
+          store.scores[key()] || 0,
+          Math.round((score / words().length) * 100),
+        );
+        save();
+      }
+      app.innerHTML = `<div class="card center"><h2>Session complete!</h2><p>${mode === "quiz" ? score + " / " + words().length + " correct" : "You reviewed " + words().length + " words."}</p><button id="again">${mode === "quiz" ? "Try again" : "Start challenge"}</button><button id="home">Topics</button><h3>Speaking practice</h3><p>Copy your practice prompt and paste it into ChatGPT voice mode.</p><button id="copy">Copy practice prompt</button><p><a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a></p></div>`;
+      $("again").onclick = () => start("quiz");
+      $("home").onclick = home;
+      $("copy").onclick = async () => {
+        let prompt = `Practice ${level} English pronunciation with me, one word at a time. Give feedback where possible and ask me to use each word in a sentence: ${words()
+          .map((w) => w[0])
+          .join(", ")}.`;
+        try {
+          await navigator.clipboard.writeText(prompt);
+          $("notice").textContent = "Prompt copied.";
+        } catch {
+          window.prompt("Copy this prompt", prompt);
+        }
+      };
+    }
+    function addForm(index = -1) {
+      const editing = index >= 0;
+      app.innerHTML = `<button id="home">← Topics</button><div class="card"><h2>${editing ? "Edit word" : "Add vocabulary"} · ${level}</h2><form id="form"><label>Topic<input id="t" list="topics" required></label><datalist id="topics">${topics()
+        .map((t) => `<option value="${esc(t)}">`)
+        .join(
+          "",
+        )}</datalist><label>English word<input id="en" required></label><label>English definition<input id="def" required></label><label>Spanish meaning<input id="es" required></label><label>Visual emoji (optional)<input id="em"></label><label>${[1, 2, 3].map((n) => `Example sentence ${n}<input id="ex${n}" required></label>`).join("<label>")}<button class="primary">Save word</button></form></div>`;
+      $("home").onclick = home;
+      if (editing) {
+        const w = store.custom[key()][index];
+        $("t").value = topic;
+        $("t").readOnly = true;
+        ["en", "es", "em", "ex1", "def", "ex2", "ex3"].forEach(
+          (id, n) => ($(id).value = w[n] || ""),
+        );
+        $("en").readOnly = true;
+        $("home").textContent = "← Cancel";
+        $("home").onclick = render;
+      }
+      $("form").onsubmit = (e) => {
+        e.preventDefault();
+        let t = $("t").value.trim().replace(/\|/g, " "),
+          en = $("en").value.trim(),
+          es = $("es").value.trim();
+        if (!t || !en || !es) return;
+        let k = level + "|" + t;
+        const entry = [
+          en,
+          es,
+          ...["em", "ex1", "def", "ex2", "ex3"].map((id) => $(id).value.trim()),
+        ];
+        if (entry.some((v, n) => n !== 2 && !v)) {
+          $("notice").textContent = "Please complete all required fields.";
+          return;
+        }
+        if (editing) store.custom[k][index] = entry;
+        else (store.custom[k] ??= []).push(entry);
+        save();
+        if (editing) render();
+        else home();
+      };
+    }
+    home();
+    if ("serviceWorker" in navigator && window.isSecureContext)
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+  </script>
+</html>
