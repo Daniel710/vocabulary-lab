@@ -49,7 +49,7 @@ let missions,
 const voice = window.speechSynthesis;
 function speak(text, queue = false) {
   if (!voice) {
-    if (!done) hint();
+    if (active() && !plan[round]?.prompt) hint();
     return;
   }
   if (!queue) voice.cancel();
@@ -60,6 +60,8 @@ function speak(text, queue = false) {
   utterance.onerror = (e) => {
     if (
       !["canceled", "interrupted"].includes(e.error) &&
+      active() &&
+      !plan[round]?.prompt &&
       current === round &&
       !done &&
       !paused
@@ -89,18 +91,27 @@ function hud(msg) {
   $("status").textContent =
     msg ||
     [
-      level.value,
-      "MISSION " + (round + 1) + "/" + missions.length,
+      plan[round]?.mode || level.value,
+      (plan[round]?.mode ? "" : "MISSION ") +
+        (round + 1) +
+        "/" +
+        missions.length,
       streak + " STREAK",
     ].join("  ·  ");
   $("sentence").textContent = done
     ? missions[round]
-    : [
-        ...words.slice(0, position),
-        "____",
-        ...words.slice(position + 1).map(() => "·"),
-      ].join(" ");
-  $("sentence").scrollTop = $("sentence").scrollHeight;
+    : plan[round]?.answer
+      ? plan[round].prompt
+      : plan[round]?.chunks && !position
+        ? plan[round].prompt
+        : [
+            ...words.slice(0, position),
+            "____",
+            ...words.slice(position + 1).map(() => "·"),
+          ].join(" ");
+  $("sentence").scrollTop = plan[round]?.prompt
+    ? 0
+    : $("sentence").scrollHeight;
 }
 function hint() {
   if (done || paused) return;
@@ -190,15 +201,26 @@ function buildChoices() {
   return shuffle([...options]);
 }
 function drawTargets() {
-  choices = buildChoices();
+  const task = plan[round];
+  field.classList.toggle("answers", !!task?.options);
+  if (task?.options) choices = task.options.map(label);
+  else if (task?.chunks) {
+    const remaining = [...new Set(words.slice(position).map(label))];
+    choices = shuffle(remaining.slice(0, 6));
+  } else choices = buildChoices();
   field.replaceChildren();
   choices.forEach((word) => {
     let b = document.createElement("div");
     b.className = "target";
     if (word.length > 9) b.style.fontSize = "clamp(12px, 2.6vmin, 17px)";
     b.style.animationDelay = -(Math.random() * 3) + "s";
-    b.style.animationDuration = 3.8 + Math.random() * 1.4 - round * 0.27 + "s";
-    b.textContent = word;
+    b.style.animationDuration =
+      (task?.options ? 5 : 3.8) +
+      Math.random() * 1.4 -
+      round * 0.27 -
+      (task?.chapterIndex || 0) * 0.035 +
+      "s";
+    b.textContent = task?.options?.find((s) => label(s) === word) || word;
 
     field.append(b);
   });
@@ -345,7 +367,7 @@ function impact(text, ok) {
 function shoot() {
   if (!active()) return;
   const b = track();
-  const correct = b?.textContent === label(words[position]);
+  const correct = b && label(b.textContent) === label(words[position]);
   shots++;
   arena.fire(x, y, correct);
   effect(correct);
@@ -373,14 +395,15 @@ function shoot() {
   score += points;
   streak = hinted ? 0 : streak + 1;
   hinted = false;
-  speak(words[position], position > 0);
+  if (!plan[round].answer) speak(words[position], position > 0);
   position++;
   done = position === words.length;
   hud(done ? "Sentence complete  ✓" : null);
   if (done) {
     recordMission();
     controls(false);
-    speak(missions[round], true);
+    speak(missions[round], !plan[round].answer);
+    field.classList.remove("answers");
     field.replaceChildren();
     $("hint").hidden = true;
     const next = document.createElement("button");
@@ -396,11 +419,13 @@ function shoot() {
     return;
   }
   drawTargets();
-  if (!voice) hint();
+  if (!voice && !plan[round]?.prompt) hint();
 }
 function loadRound() {
-  words = tokens(missions[round]);
-  focus = focusPositions(words, plan[round].item.entry[0]);
+  words = plan[round].answer ? [plan[round].answer] : tokens(missions[round]);
+  focus = plan[round].mode
+    ? words.map((_, i) => i)
+    : focusPositions(words, plan[round].item.entry[0]);
   assisted = incorrect = false;
   position = 0;
   done = false;
@@ -410,19 +435,21 @@ function loadRound() {
   $("hint").hidden = false;
   drawTargets();
   hud();
-  speak(missions[round]);
+  playPrompt();
 }
 function showMenu(title, message) {
   controls(false);
   arena.play(false);
   voice?.cancel();
   $("menu").hidden = false;
+  $("menu").scrollTop = 0;
   $("pause").hidden = true;
   document.querySelector("main").hidden = true;
   $("tag").textContent = title;
   $("intro").textContent = message;
   $("settings").hidden = paused;
   $("library").hidden = paused;
+  $("meetings").hidden = paused;
   $("restart").hidden = !paused;
   $("start").textContent = paused ? "Resume →" : "Play again →";
 }
@@ -453,7 +480,7 @@ function begin(nextPlan) {
   if (paused) {
     paused = false;
     controls(!done);
-    speak(missions[round]);
+    playPrompt();
     return;
   }
   results = [];
@@ -470,7 +497,7 @@ $("restart").onclick = () => {
   showMenu("NEON DISTRICT", "Choose your level and topic for a new mission.");
 };
 $("hint").onclick = hint;
-$("listen").onclick = () => speak(missions[round]);
+$("listen").onclick = () => playPrompt();
 $("pause").onclick = pause;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();

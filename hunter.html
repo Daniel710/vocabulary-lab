@@ -64,6 +64,11 @@
           <label>Topic<select id="topic"></select></label>
         </div>
         <button class="go" id="start">Start 7 missions &nbsp; →</button>
+        <button id="meetings">
+          B2 · Work &amp; Business <br /><strong
+            >Meetings and Discussions →</strong
+          >
+        </button>
         <button id="library">My Vocabulary</button>
         <button id="restart" hidden>New mission</button>
         <small id="record"></small>
@@ -85,6 +90,7 @@
             <option>Seen</option>
           </select>
         </div>
+        <div id="chapterResult" hidden></div>
         <div id="metrics"></div>
         <p id="explain"></p>
         <p id="storageWarning" hidden>
@@ -99,7 +105,15 @@
       </div>
     </section>
     <script src="arena.js"></script>
+    <section id="campaign" hidden>
+      <div class="reportBody">
+        <button id="leaveChapter">‹ Game menu</button>
+        <div id="chapterBody"></div>
+      </div>
+    </section>
+    <script src="meetings.js"></script>
     <script src="learning.js"></script>
     <script src="hunter.js"></script>
+    <script src="campaign.js"></script>
   </body>
 </html>

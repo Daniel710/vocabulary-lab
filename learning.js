@@ -1,5 +1,7 @@
 // Keep the vocabulary entry linked to its example, including multi-word phrases.
 function entriesFor(name, lvl = level.value) {
+  if (lvl === "B2" && name === meetingName)
+    return chapter.flatMap((l) => l.items);
   const local = custom[lvl + "|" + name] || [];
   return [...(DATA[lvl]?.[name] || []), ...local]
     .map((entry) => ({
@@ -68,7 +70,15 @@ function focusPositions(sentence, term) {
   const parts = tokens(term).map(normalize);
   const input = sentence.map(normalize);
   const start = input.findIndex(
-    (_, i) => parts.length && parts.every((part, j) => part === input[i + j]),
+    (_, i) =>
+      parts.length &&
+      parts.every(
+        (part, j) =>
+          part === input[i + j] ||
+          (term === "keep someone posted" &&
+            part === "someone" &&
+            ["me", "you", "us", "them"].includes(input[i + j])),
+      ),
   );
   return start < 0 ? [] : parts.map((_, i) => start + i);
 }
@@ -81,12 +91,15 @@ function recordMission() {
       : assisted
         ? "Learning"
         : "Independent";
-  results.push({ item, sentence, status });
-  const stats = (progress[item.key] ??= { attempts: 0, clean: 0 });
-  stats.attempts++;
-  if (status === "Independent") stats.clean++;
-  stats.status = status;
-  stats.sentence = sentence;
+  const covered = plan[round].mixed || [item];
+  results.push({ item, covered, sentence, status });
+  for (const item of covered) {
+    const stats = (progress[item.key] ??= { attempts: 0, clean: 0 });
+    stats.attempts++;
+    if (status === "Independent") stats.clean++;
+    stats.status = status;
+    stats.sentence = sentence;
+  }
   try {
     localStorage.setItem(historyKey, JSON.stringify(progress));
   } catch {
@@ -104,8 +117,8 @@ function action(text, fn) {
   b.onclick = fn;
   return b;
 }
-function wordCard(item, attempts) {
-  const stats = progress[item.key];
+function wordCard(item, attempts, briefing = false) {
+  const stats = progress[item.key] || { status: "New" };
   const [word, spanish, , , definition] = item.entry;
   const status = attempts?.at(-1).status || stats.status;
   const card = node("details", undefined, "wordcard");
@@ -115,7 +128,7 @@ function wordCard(item, attempts) {
     title,
     node("p", definition || "Custom word · No definition added."),
   );
-  if (!attempts)
+  if (!attempts && !briefing)
     card.insertBefore(
       node("p", item.lvl + " · " + item.name, "attempt"),
       title.nextSibling,
@@ -144,16 +157,17 @@ function wordCard(item, attempts) {
       card.append(
         node("p", attempt.status + " · " + attempt.sentence, "attempt"),
       );
-  card.append(
-    node(
-      "p",
-      stats.clean +
-        " independent out of " +
-        stats.attempts +
-        " missions overall",
-      "attempt",
-    ),
-  );
+  if (!briefing)
+    card.append(
+      node(
+        "p",
+        stats.clean +
+          " independent out of " +
+          stats.attempts +
+          " missions overall",
+        "attempt",
+      ),
+    );
   return card;
 }
 function report(summary) {
@@ -180,6 +194,8 @@ function report(summary) {
     ? () => begin(schedule(entriesFor(topic.value)))
     : closeReport;
   $("allWords").hidden = !summary;
+  $("chapterResult").hidden = true;
+  if (summary) chapterResult();
 
   const items = summary
     ? [...new Map(results.map((r) => [r.item.key, r.item])).values()]
@@ -209,7 +225,9 @@ function report(summary) {
   }
   $("explain").textContent =
     (summary
-      ? "Independent means you chose the focus word without a hint or wrong word. Empty shots only affect aim. "
+      ? chapterIndex() !== undefined
+        ? "Independent means you finished the mission without hints or wrong words. Empty shots only affect aim. "
+        : "Independent means you chose the focus word without a hint or wrong word. Empty shots only affect aim. "
       : "Each word shows its latest result on this device. ") +
     "Learning means you used a hint. Review means you selected a wrong word." +
     (seen.some((i) => progress[i.key].status === "Seen")
@@ -225,7 +243,7 @@ function report(summary) {
   list.replaceChildren();
   for (const item of visible) {
     const attempts = summary
-      ? results.filter((r) => r.item.key === item.key)
+      ? results.filter((r) => r.covered.some((c) => c.key === item.key))
       : null;
     list.append(wordCard(item, attempts));
   }
@@ -242,7 +260,8 @@ function report(summary) {
     summary
       ? results.some(
           (r) =>
-            r.item.key === i.key && ["Review", "Learning"].includes(r.status),
+            r.covered.some((c) => c.key === i.key) &&
+            ["Review", "Learning"].includes(r.status),
         )
       : ["Review", "Learning"].includes(progress[i.key].status),
   );
@@ -251,7 +270,7 @@ function report(summary) {
   $("practice").onclick = () => {
     level.value = weak[0].lvl;
     options();
-    topic.value = weak[0].name;
+    topic.value = weak[0].name === meetingName ? "Work" : weak[0].name;
     begin(schedule(weak, true));
   };
 }
@@ -259,6 +278,7 @@ function allItems() {
   const lvl = $("filterLevel").value;
   const names = new Set([
     ...Object.keys(DATA[lvl]),
+    ...(lvl === "B2" ? [meetingName] : []),
     ...Object.keys(custom)
       .filter((k) => k.startsWith(lvl + "|"))
       .map((k) => k.slice(3)),
