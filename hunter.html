@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#090c26" />
+  <title>Word Hunter 3D · Vocabulary Lab</title>
+  <link rel="stylesheet" href="hunter.css" />
+  <body>
+    <canvas aria-hidden="true"></canvas>
+    <header>
+      <a id="exit" href="index.html">‹ Lab</a>
+      <b>WORD <i>HUNTER</i> 3D</b>
+      <span id="score">00000</span>
+      <button id="pause" aria-label="Pause game" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+    </header>
+    <main hidden>
+      <div id="hud">
+        <div id="status"></div>
+        <div id="sentence" aria-live="polite"></div>
+      </div>
+      <div id="field"></div>
+      <footer>
+        <button id="listen">Replay</button>
+        <button id="hint">Show hint</button>
+      </footer>
+    </main>
+    <section id="menu">
+      <div class="panel">
+        <div id="tag">01 &nbsp; / &nbsp; NEON DISTRICT</div>
+        <h1>WORD <br /><em>HUNTER</em> <sup>3D</sup></h1>
+        <p id="intro">
+          Listen to the sentence. Tap or click the floating words in order to
+          fire. Earn extra points for a perfect streak.
+        </p>
+        <div id="settings">
+          <label>Level<select id="level"></select></label>
+          <label>Topic<select id="topic"></select></label>
+        </div>
+        <button class="go" id="start">Start mission &nbsp; →</button>
+        <button id="restart" hidden>New mission</button>
+        <small id="record"></small>
+      </div>
+    </section>
+    <script src="data.js"></script>
+    <script src="arena.js"></script>
+    <script src="hunter.js"></script>
+  </body>
+</html>

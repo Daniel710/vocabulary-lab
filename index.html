@@ -199,6 +199,10 @@
         padding: 8px;
       }
     }
+
+    #hunter{display:flex;align-items:center;gap:14px;margin:16px 0;color:white;background:linear-gradient(110deg,#0c1732,#361659 72%,#782477);border-radius:16px;padding:16px;text-decoration:none}
+    #hunter strong{display:block;font:italic 900 21px system-ui;letter-spacing:-.6px}
+    #hunter small{color:#82faff} #hunter span:last-child{margin-left:auto;font-size:24px}
   </style>
   <main>
     <small>YOUR ENGLISH STUDIO</small>
@@ -274,7 +278,7 @@
     }
     function home() {
       topic = "";
-      app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><div class="topics">${topics()
+      app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><a id="hunter" href="hunter.html#${level}"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#57fbff" stroke-width="2"><circle cx="21" cy="21" r="15"/><path d="M21 0v13m0 16v13M0 21h13m16 0h13"/><circle cx="21" cy="21" r="3" fill="#ff4faf" stroke="none"/></svg><span><strong>Word Hunter 3D</strong><small>${level} · Shoot words to build sentences</small></span><span>›</span></a><div class="topics">${topics()
         .map(
           (t) =>
             `<button class="topic" data-topic="${esc(t)}">${ICONS[t] || "📚"}<b>${esc(t)}</b><small>${(DATA[level]?.[t] || []).length + (store.custom[level + "|" + t] || []).length} words · ${store.scores[level + "|" + t] ?? "–"} best</small></button>`,
@@ -451,6 +455,7 @@ ${!quiz && customIndex >= 0 ? '<button id="edit">Edit word</button>' : ""}<p id=
         else home();
       };
     }
+    if(Object.hasOwn(DATA,location.hash.slice(1))) level=location.hash.slice(1);
     home();
     if ("serviceWorker" in navigator && window.isSecureContext)
       navigator.serviceWorker.register("sw.js").catch(() => {});
