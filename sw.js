@@ -1,9 +1,13 @@
-const CACHE = "vocab-lab-v2";
+const CACHE = "vocab-lab-v5";
 const files = [
   "./",
   "./index.html",
   "./data.js",
   "./art.js",
+  "./hunter.html",
+  "./hunter.css",
+  "./hunter.js",
+  "./arena.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -26,6 +30,9 @@ self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
       await caches.delete("vocab-lab-v1");
+      await caches.delete("vocab-lab-v2");
+      await caches.delete("vocab-lab-v3");
+      await caches.delete("vocab-lab-v4");
       await self.clients.claim();
     })(),
   ),
