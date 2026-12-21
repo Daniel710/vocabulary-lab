@@ -15,6 +15,8 @@ const arena = (() => {
     pitch = 0,
     flash,
     particles = [],
+    sightOn = false,
+    locked = false,
     running = false,
     last = 0;
   const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -178,8 +180,11 @@ const arena = (() => {
     c.save();
     let scale = Math.min(h / 660, w / 620);
     c.translate(
-      w * 0.53 + aimX * 22,
-      h * 0.765 + kick * 16 + (reduced ? 0 : Math.sin(t / 530) * 2) + aimY * 12,
+      w * 0.53 + aimX * w * 0.32,
+      h * 0.765 +
+        kick * 16 +
+        (reduced ? 0 : Math.sin(t / 530) * 2) +
+        aimY * h * 0.14,
     );
     c.scale(scale, scale);
     let muzzle = c.getTransform().transformPoint(new DOMPoint());
@@ -235,12 +240,18 @@ const arena = (() => {
     return [muzzle.x / dpr, muzzle.y / dpr];
   }
   function draw(t) {
-    yaw += (aimX * 0.46 - yaw) * 0.15;
-    pitch += (aimY * 0.18 - pitch) * 0.15;
+    if (!reduced) yaw += (aimX * 0.46 - yaw) * 0.15;
+    if (!reduced) pitch += (aimY * 0.18 - pitch) * 0.15;
     city();
     let elapsed = flash ? t - flash.t : 1000,
       kick = Math.max(0, 1 - elapsed / 180);
     let muzzle = gun(t, kick);
+    if (running && sightOn) {
+      const point = [w * (aimX + 0.5), h * (aimY + 0.5)];
+      line(muzzle, point, locked ? "#61ffbbaa" : "#ff4f9688", 2);
+      line(muzzle, point, "#fff9", 0.65);
+      glow(...point, 18, locked ? "#65ffaacc" : "#ff3377aa");
+    }
     if (kick) {
       c.globalAlpha = kick;
       let end = [flash.x, flash.y];
@@ -270,14 +281,14 @@ const arena = (() => {
     requestAnimationFrame(frame);
   }
   window.addEventListener("resize", resize);
-  window.addEventListener("pointermove", (e) => {
-    if (!reduced) {
-      aimX = e.clientX / w - 0.5;
-      aimY = e.clientY / h - 0.5;
-    }
-  });
   resize();
   return {
+    aim(x, y, on, over) {
+      aimX = x / w - 0.5;
+      aimY = y / h - 0.5;
+      sightOn = on;
+      locked = over;
+    },
     play(on) {
       if (on === running) return;
       running = on;

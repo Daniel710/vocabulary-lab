@@ -367,3 +367,127 @@ small {
     width: 49%;
   }
 }
+main {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+main #field,
+main .target {
+  cursor: none;
+}
+main .target {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+  border-radius: 10px;
+}
+.target.locked {
+  outline: 2px solid #abff86;
+  outline-offset: 4px;
+  box-shadow:
+    0 0 26px #77ff9977,
+    inset 0 0 22px #38df9b66;
+}
+#sight,
+#impact {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+}
+#sight {
+  width: 54px;
+  height: 54px;
+  color: #ff739b;
+  filter: drop-shadow(0 1px 2px black);
+}
+#sight.locked {
+  color: #acff7c;
+}
+#impact {
+  font: italic 900 17px system-ui;
+  text-shadow:
+    0 2px 3px #07051f,
+    0 0 6px #07051f;
+  white-space: nowrap;
+  opacity: 0;
+}
+footer {
+  pointer-events: none;
+  gap: 5px;
+}
+footer > * {
+  pointer-events: auto;
+  touch-action: none;
+}
+#pad,
+#fire {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 11vmin, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 900 15px system-ui;
+  padding: 0;
+  flex: none;
+}
+#pad {
+  margin-right: auto;
+  background: #061731ac;
+  border: 1px solid #79ffec88;
+  box-shadow: inset 0 0 14px #42faff55;
+}
+#pad span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cyan);
+  background: #143859dd;
+  color: var(--cyan);
+  border-radius: 50%;
+  width: 63%;
+  aspect-ratio: 1;
+  font: bold 12px monospace;
+}
+#fire {
+  margin-left: auto;
+  color: white;
+  border: 2px solid #ff96b6;
+  background: radial-gradient(#eb2965, #85153d 65%, #220b22 66%);
+  box-shadow:
+    0 0 18px #ff327c77,
+    inset 0 0 10px #ff5a9f;
+}
+#fire:active {
+  transform: scale(0.92);
+}
+#fire:disabled {
+  visibility: hidden;
+}
+footer button:not(#fire) {
+  font-size: 14px;
+  padding: 8px 11px;
+  align-self: end;
+}
+@media (max-width: 370px) {
+  footer button:not(#fire) {
+    font-size: 12px;
+    padding: 5px;
+  }
+  #listen:before {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  footer {
+    bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  footer button:not(#fire) {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+  main #field {
+    inset: 28% max(14%, 84px) 18%;
+    column-gap: 12vw;
+  }
+}

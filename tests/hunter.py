@@ -31,17 +31,51 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
         p.set_viewport_size(dict(width=w,height=h))
         p.wait_for_timeout(200)
         p.screenshot(path=f'/tmp/game{w}.png')
-    print(errors)
+    # Verify real touch events including left-thumb drag plus right-thumb fire.
+    p.set_viewport_size(dict(width=844,height=390))
+    p.wait_for_timeout(150)
+    p.locator('.target').first.tap(force=True)
+    assert p.evaluate("shots===0 && position===0")
+    p.tap('#fire')
+    assert p.evaluate('shots===1 && position===0')
+    p.tap('#hint')
+    box=p.locator('.clue').bounding_box()
+    fire=p.locator('#fire').bounding_box()
+    session=context.new_cdp_session(p)
+    def touch(kind,*points):
+        session.send("Input.dispatchTouchEvent",dict(type="touch"+kind,
+            touchPoints=[dict(x=x,y=y,id=i) for i,(x,y) in enumerate(points)]))
+    touch("Start",(422,195))
+    end=(422+(box['x']+box['width']/2-422)/1.45,195+(box['y']+box['height']/2-195)/1.45)
+    touch("Move",end)
+    touch("Move",end)
+    p.wait_for_timeout(90)
+    p.screenshot(path='/tmp/lock.png')
+    assert p.evaluate("document.querySelector('.clue').classList.contains('locked')")
+    touch("Start",end,(fire['x']+30,fire['y']+30))
+    touch("End")
+    assert p.evaluate("position===1 && shots===2")
+    pad=p.locator('#pad').bounding_box()
+    before=p.evaluate("x")
+    touch("Start",(pad['x']+8,pad['y']+32))
+    p.wait_for_timeout(200)
+    touch("End")
+    assert p.evaluate("x")<before
+    p.evaluate("""void (window.hitNode=node=>{
+        const rect=node.getBoundingClientRect()
+        aimAt(rect.x+rect.width/2,rect.y+rect.height/2)
+        shoot()
+    })""")
     p.click("#pause")
     p.click("#start")
     for i in range(5):
         p.evaluate("""()=>{
-        const start=lines.length
+        const start=lines.length-position
         let count=0
-        if(choices.length>1) [...field.children].find(b=>b.textContent!==label(words[0])).click()
+        if(choices.length>1) hitNode([...field.children].find(b=>b.textContent!==label(words[position])))
         while(!done && count++<100){
         document.querySelector('#hint').click()
-        document.querySelector('.clue').click()
+        hitNode(document.querySelector('.clue'))
         }
         if(!done || lines.at(-1)!==missions[round] || lines.length-start!==words.length+1)throw Error('speech')
         }""")
@@ -49,6 +83,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     assert "MISSION COMPLETE" in p.inner_text("#tag")
     assert int(p.evaluate("localStorage.hunterBest"))>0
     p.evaluate("""()=>{
+        main.hidden=false
         let count=0
         for(const lvl of Object.values(DATA)) for(const topicWords of Object.values(lvl)){
           for(const entry of topicWords)for(const sentence of [entry[3],entry[5],entry[6]]){
@@ -58,7 +93,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
             for(const word of tokens(sentence)){
               const target=[...field.children].find(b=>b.textContent===label(word))
               if(!target)throw Error(sentence)
-              target.click()
+              hitNode(target)
             }
             if(!done || lines.at(-1)!==sentence)throw Error(sentence)
             count++

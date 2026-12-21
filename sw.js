@@ -1,4 +1,4 @@
-const CACHE = "vocab-lab-v3";
+const CACHE = "vocab-lab-v4";
 const files = [
   "./",
   "./index.html",
@@ -31,6 +31,7 @@ self.addEventListener("activate", (event) =>
     (async () => {
       await caches.delete("vocab-lab-v1");
       await caches.delete("vocab-lab-v2");
+      await caches.delete("vocab-lab-v3");
       await self.clients.claim();
     })(),
   ),

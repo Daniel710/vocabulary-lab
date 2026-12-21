@@ -24,9 +24,30 @@
         <div id="sentence" aria-live="polite"></div>
       </div>
       <div id="field"></div>
+      <div id="sight" aria-hidden="true">
+        <svg
+          viewBox="0 0 60 60"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M30 1v14M30 45v14M1 30h14M45 30h14" />
+          <circle
+            cx="30"
+            cy="30"
+            r="21"
+            stroke-dasharray="23 10"
+            stroke-dashoffset="-5"
+          />
+          <circle cx="30" cy="30" r="2.5" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+      <div id="impact" aria-hidden="true"></div>
       <footer>
+        <div id="pad" aria-hidden="true"><span>AIM</span></div>
         <button id="listen">Replay</button>
         <button id="hint">Show hint</button>
+        <button id="fire">FIRE</button>
       </footer>
     </main>
     <section id="menu">
@@ -34,8 +55,9 @@
         <div id="tag">01 &nbsp; / &nbsp; NEON DISTRICT</div>
         <h1>WORD <br /><em>HUNTER</em> <sup>3D</sup></h1>
         <p id="intro">
-          Listen to the sentence. Tap or click the floating words in order to
-          fire. Earn extra points for a perfect streak.
+          Listen, then shoot the words in order. Drag to aim or use the left
+          stick. Press FIRE or Space when the sight turns green. Center hits
+          earn bonus XP.
         </p>
         <div id="settings">
           <label>Level<select id="level"></select></label>

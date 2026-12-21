@@ -122,32 +122,181 @@ function hint() {
 function drawTargets() {
   field.replaceChildren();
   choices.forEach((word) => {
-    let b = document.createElement("button");
+    let b = document.createElement("div");
     b.className = "target";
     if (word.length > 10) b.style.fontSize = "16px";
     b.textContent = word;
-    b.onclick = (e) => shoot(b, e);
+
     field.append(b);
   });
 }
-function shoot(b, event) {
-  if (paused || done || !field.contains(b)) return;
-  const correct = b.textContent === label(words[position]);
-  const box = b.getBoundingClientRect();
-  arena.fire(
-    event.detail ? event.clientX : box.x + box.width / 2,
-    event.detail ? event.clientY : box.y + box.height / 2,
-    correct,
+// Only the sight determines a hit. A second pointer can fire while the first aims.
+const main = document.querySelector("main"),
+  pad = $("pad"),
+  sight = $("sight");
+let x = innerWidth / 2,
+  y = innerHeight / 2,
+  drag = null,
+  dx = 0,
+  dy = 0,
+  frameId,
+  previous,
+  shots,
+  hits,
+  centers;
+function active() {
+  return !main.hidden && !done && !paused;
+}
+function aimAt(a, b) {
+  x = Math.min(innerWidth - 8, Math.max(8, a));
+  y = Math.min(innerHeight - 8, Math.max(8, b));
+  sight.style.left = x + "px";
+  sight.style.top = y + "px";
+}
+function track() {
+  let target = null;
+  for (const node of field.children) {
+    const box = node.getBoundingClientRect();
+    const inside =
+      x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    node.classList.toggle("locked", inside);
+    if (inside) target = node;
+  }
+  sight.classList.toggle("locked", !!target);
+  arena.aim(x, y, true, !!target);
+  return target;
+}
+function tick(now) {
+  if (!active()) return;
+  const dt = Math.min(40, now - previous) / 1000;
+  previous = now;
+  if (dx || dy) aimAt(x + dx * dt, y + dy * dt);
+  track();
+  frameId = requestAnimationFrame(tick);
+}
+function release() {
+  drag = null;
+  dx = dy = 0;
+  pad.firstElementChild.style.transform = "";
+}
+function controls(on) {
+  cancelAnimationFrame(frameId);
+  release();
+  sight.hidden = pad.hidden = $("fire").disabled = !on;
+  arena.aim(x, y, on, false);
+  if (on) {
+    previous = performance.now();
+    frameId = requestAnimationFrame(tick);
+  }
+}
+function moveStick(e) {
+  const rect = pad.getBoundingClientRect();
+  const a = e.clientX - rect.left - rect.width / 2,
+    b = e.clientY - rect.top - rect.height / 2;
+  const distance = Math.hypot(a, b) || 1;
+  const travel = Math.min(1, distance / (rect.width * 0.43));
+  const speed = Math.max(innerWidth, innerHeight) * 0.85 * travel * travel;
+  dx = (a / distance) * speed;
+  dy = (b / distance) * speed;
+  const r = (travel * rect.width * 0.33) / distance;
+  pad.firstElementChild.style.transform =
+    "translate(" + a * r + "px," + b * r + "px)";
+}
+main.onpointerdown = (e) => {
+  if (!active() || drag || e.target.closest("button") || e.button !== 0) return;
+  const stick = pad.contains(e.target);
+  if (!stick && e.pointerType === "mouse") return;
+  drag = { id: e.pointerId, a: e.clientX, b: e.clientY, stick };
+  main.setPointerCapture(e.pointerId);
+  if (stick) moveStick(e);
+};
+main.onpointermove = (e) => {
+  if (!active()) return;
+  if (!drag) {
+    if (e.pointerType === "mouse" && !e.target.closest("footer"))
+      aimAt(e.clientX, e.clientY);
+    return;
+  }
+  if (e.pointerId !== drag.id) return;
+  if (drag.stick) return moveStick(e);
+  aimAt(x + (e.clientX - drag.a) * 1.45, y + (e.clientY - drag.b) * 1.45);
+  drag.a = e.clientX;
+  drag.b = e.clientY;
+};
+main.onlostpointercapture = (e) => {
+  if (e.pointerId === drag?.id) release();
+};
+window.addEventListener("resize", () => {
+  release();
+  aimAt(innerWidth / 2, innerHeight / 2);
+});
+window.addEventListener("keydown", (e) => {
+  if (!active()) return;
+  if (
+    e.code === "Space" &&
+    !e.target.matches("button:focus-visible,a:focus-visible")
+  ) {
+    e.preventDefault();
+    if (!e.repeat) shoot();
+  }
+  if (e.key.startsWith("Arrow")) {
+    e.preventDefault();
+    const n = e.shiftKey ? 5 : 18;
+    aimAt(
+      x + n * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
+      y + n * ((e.key === "ArrowDown") - (e.key === "ArrowUp")),
+    );
+  }
+});
+$("fire").onpointerdown = (e) => {
+  if (e.button === 0) shoot();
+};
+$("fire").onclick = (e) => {
+  if (e.detail === 0) shoot();
+};
+function impact(text, ok) {
+  const el = $("impact");
+  el.textContent = text;
+  el.style.color = ok ? "#b6ff89" : "#ff89b0";
+  el.style.left = Math.max(80, Math.min(innerWidth - 80, x)) + "px";
+  el.style.top = Math.max(65, y - 40) + "px";
+  el.getAnimations().forEach((a) => a.cancel());
+  el.animate(
+    [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
+    650,
   );
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    sight.animate([{ scale: 1.28 }, { scale: 1 }], 160);
+  }
+}
+function shoot() {
+  if (!active()) return;
+  const b = track();
+  const correct = b?.textContent === label(words[position]);
+  shots++;
+  arena.fire(x, y, correct);
   effect(correct);
   if (!correct) {
     streak = 0;
-    b.classList.add("wrong");
-    hud("Try again · Replay or use a hint");
-    setTimeout(() => b.classList.remove("wrong"), 350);
+    impact(b ? "WRONG WORD" : "MISS", false);
+    b?.classList.add("wrong");
+    hud(
+      b
+        ? "Try again · Replay or use a hint"
+        : "Aim until the sight turns green",
+    );
+    setTimeout(() => b?.classList.remove("wrong"), 350);
     return;
   }
-  score += hinted ? 5 : 10 + Math.min(streak, 5) * 2;
+  hits++;
+  const rect = b.getBoundingClientRect();
+  const precise =
+    Math.hypot(x - rect.x - rect.width / 2, y - rect.y - rect.height / 2) <
+    Math.min(24, rect.height * 0.38);
+  if (precise) centers++;
+  const points = hinted ? 5 : 10 + Math.min(streak, 5) * 2 + (precise ? 5 : 0);
+  impact((precise ? "BULLSEYE  " : "HIT  ") + "+" + points + " XP", true);
+  score += points;
   streak = hinted ? 0 : streak + 1;
   hinted = false;
   speak(words[position], position > 0);
@@ -155,6 +304,7 @@ function shoot(b, event) {
   done = position === words.length;
   hud(done ? "Sentence complete  ✓" : null);
   if (done) {
+    controls(false);
     speak(missions[round], true);
     field.replaceChildren();
     $("hint").hidden = true;
@@ -192,6 +342,8 @@ function loadRound() {
   position = 0;
   done = false;
   hinted = false;
+  aimAt(innerWidth / 2, innerHeight / 2);
+  controls(true);
   $("hint").hidden = false;
   const first = label(words[0]);
   choices = shuffle([
@@ -206,6 +358,7 @@ function loadRound() {
   speak(missions[round]);
 }
 function showMenu(title, message) {
+  controls(false);
   arena.play(false);
   voice?.cancel();
   $("menu").hidden = false;
@@ -231,7 +384,14 @@ function finish() {
   $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
   showMenu(
     "MISSION COMPLETE",
-    missions.length + " sentences completed. You earned " + score + " XP.",
+    missions.length +
+      " sentences · " +
+      score +
+      " XP · " +
+      Math.round((100 * hits) / shots) +
+      "% accuracy · " +
+      centers +
+      " bullseyes",
   );
 }
 $("start").onclick = () => {
@@ -241,11 +401,12 @@ $("start").onclick = () => {
   arena.play(true);
   if (paused) {
     paused = false;
+    controls(!done);
     speak(missions[round]);
     return;
   }
   missions = shuffle(pool(topic.value)).slice(0, 5);
-  round = score = streak = 0;
+  shots = hits = centers = round = score = streak = 0;
   loadRound();
 };
 $("restart").onclick = () => {
