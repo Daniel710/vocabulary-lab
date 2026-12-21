@@ -119,12 +119,94 @@ function hint() {
   field.children[index]?.classList.add("clue");
   hud("Shoot “" + words[position] + "”");
 }
+// Rank real English alternatives by spelling similarity.
+const lexicon = [
+  ...new Set(
+    Object.values(DATA).flatMap((level) =>
+      Object.values(level).flatMap((entries) =>
+        entries.flatMap((entry) =>
+          [entry[0], entry[3], entry[5], entry[6]].flatMap((text) =>
+            tokens(text).map(label),
+          ),
+        ),
+      ),
+    ),
+  ),
+].filter((word) => /^[a-z]+$/.test(word));
+const nearWords = new Map();
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const old = row[j];
+      row[j] = Math.min(
+        old + 1,
+        row[j - 1] + 1,
+        previous + Number(a[i - 1] !== b[j - 1]),
+      );
+      previous = old;
+    }
+  }
+  return row[b.length];
+}
+function buildChoices() {
+  const wanted = label(words[position]);
+  if (!nearWords.has(wanted)) {
+    const key = wanted.slice(0, 24);
+    const ranked = lexicon
+      .map((word) => ({
+        word,
+        cost:
+          distance(key, word) -
+          (key[0] === word[0] ? 0.35 : 0) -
+          (key.at(-1) === word.at(-1) ? 0.2 : 0),
+      }))
+      .sort((a, b) => a.cost - b.cost);
+    nearWords.set(
+      wanted,
+      ranked.slice(0, 32).map((item) => item.word),
+    );
+  }
+  const sentence = new Set(words.map(label));
+  let similar = nearWords
+    .get(wanted)
+    .filter((w) => !sentence.has(w))
+    .slice(0, 9);
+  if (similar.length < 5)
+    similar = lexicon.filter((w) => !sentence.has(w)).slice(0, 9);
+  // Always include the nearest alternative and up to two other sentence words.
+  const options = new Set([wanted, similar.shift()]);
+  for (const word of shuffle([...sentence])) {
+    if (options.size >= 4) break;
+    options.add(word);
+  }
+  // One near miss for longer words. Never use a fabricated spelling in speech.
+  if (/^[a-z]{5,}$/.test(wanted)) {
+    const swaps = [];
+    for (let i = 1; i < wanted.length - 2; i++) {
+      const variant =
+        wanted.slice(0, i) + wanted[i + 1] + wanted[i] + wanted.slice(i + 2);
+      if (!sentence.has(variant)) swaps.push(variant);
+    }
+    if (swaps.length) options.add(shuffle(swaps)[0]);
+  }
+  for (const word of shuffle(similar)) {
+    if (options.size === 6) break;
+    options.add(word);
+  }
+  return shuffle([...options]);
+}
 function drawTargets() {
+  choices = buildChoices();
   field.replaceChildren();
   choices.forEach((word) => {
     let b = document.createElement("div");
     b.className = "target";
-    if (word.length > 10) b.style.fontSize = "16px";
+    if (word.length > 9) b.style.fontSize = "clamp(12px, 2.6vmin, 17px)";
+    b.style.animationDelay = -(Math.random() * 3) + "s";
+    b.style.animationDuration = 3.8 + Math.random() * 1.4 - round * 0.27 + "s";
     b.textContent = word;
 
     field.append(b);
@@ -320,20 +402,6 @@ function shoot() {
     field.append(next);
     return;
   }
-  // Refresh the target set. Include the next word exactly once.
-  const wanted = label(words[position]);
-  const index = choices.indexOf(b.textContent);
-  const candidates = shuffle([
-    ...new Set(
-      words
-        .slice(position)
-        .map(label)
-        .filter((w) => !choices.includes(w)),
-    ),
-  ]);
-  if (!choices.includes(wanted)) choices[index] = wanted;
-  else choices[index] = candidates[0] || null;
-  choices = shuffle(choices.filter(Boolean));
   drawTargets();
   if (!voice) hint();
 }
@@ -345,14 +413,6 @@ function loadRound() {
   aimAt(innerWidth / 2, innerHeight / 2);
   controls(true);
   $("hint").hidden = false;
-  const first = label(words[0]);
-  choices = shuffle([
-    first,
-    ...shuffle([...new Set(words.map(label))].filter((w) => w !== first)).slice(
-      0,
-      3,
-    ),
-  ]);
   drawTargets();
   hud();
   speak(missions[round]);

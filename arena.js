@@ -179,13 +179,22 @@ const arena = (() => {
   function gun(t, kick) {
     c.save();
     let scale = Math.min(h / 660, w / 620);
-    c.translate(
-      w * 0.53 + aimX * w * 0.32,
-      h * 0.765 +
-        kick * 16 +
-        (reduced ? 0 : Math.sin(t / 530) * 2) +
-        aimY * h * 0.14,
+    // Pivot at the stock. The artwork runs diagonally from muzzle to grip.
+    const gripX = w * (0.54 + aimX * 0.34),
+      gripY = h - scale * 8;
+    const targetX = w * (aimX + 0.5),
+      targetY = h * (aimY + 0.5);
+    const angle = Math.atan2(gripY - targetY, gripX - targetX);
+    const reach = Math.min(
+      196 * scale,
+      Math.hypot(gripX - targetX, gripY - targetY) * 0.82,
     );
+    const recoil = kick * scale * 22;
+    const sway = reduced ? 0 : Math.sin(t / 530) * scale * 2;
+    c.translate(gripX, gripY);
+    c.rotate(angle);
+    c.translate(-reach + recoil + sway, 0);
+    c.rotate(-Math.atan2(165, 134));
     c.scale(scale, scale);
     let muzzle = c.getTransform().transformPoint(new DOMPoint());
     poly(

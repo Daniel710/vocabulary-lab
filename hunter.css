@@ -180,16 +180,16 @@ small {
   position: absolute;
   inset: max(27%, 172px) 8% 21%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 14vw;
+  container-type: size;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   justify-items: center;
   align-items: center;
   cursor: crosshair;
 }
 .target {
   position: relative;
-  width: min(100%, 240px);
-  min-height: clamp(48px, 9vh, 80px);
+
   font: 800 clamp(17px, 2.6vw, 31px) system-ui;
   background: linear-gradient(#103456ee, #0a1034f7);
   border: 2px solid var(--cyan);
@@ -199,7 +199,13 @@ small {
   text-shadow: 0 0 10px #54edff;
   cursor: crosshair;
   overflow-wrap: anywhere;
-  animation: float 3s ease-in-out infinite alternate;
+  animation: patrol 4s ease-in-out infinite;
+  --dx: calc(16.66cqw - 50% - 8px);
+  --dy: calc(25cqh - 50% - 7px);
+  width: min(24cqw, 220px);
+  min-height: clamp(42px, 8vh, 70px);
+  font-size: clamp(15px, 2.3vw, 27px);
+  padding: 3px;
 }
 .target:after {
   content: "";
@@ -211,12 +217,6 @@ small {
   background: var(--cyan);
   box-shadow: 0 0 10px cyan;
 }
-.target:nth-child(2n) {
-  animation-delay: -2s;
-}
-.target:nth-child(3) {
-  animation-delay: -1s;
-}
 .target.wrong {
   background: #9f174e;
   border-color: var(--pink);
@@ -226,12 +226,20 @@ small {
   box-shadow: 0 0 22px #ffcd13;
   background: #493015;
 }
-@keyframes float {
-  from {
-    transform: translate(-3%, -6%);
+/* Each moving target stays inside its own cell, including at the extremes. */
+@keyframes patrol {
+  0%,
+  100% {
+    transform: translate(calc(-1 * var(--dx)), 0);
   }
-  to {
-    transform: translate(3%, 6%);
+  25% {
+    transform: translate(0, calc(-1 * var(--dy)));
+  }
+  50% {
+    transform: translate(var(--dx), 0);
+  }
+  75% {
+    transform: translate(0, var(--dy));
   }
 }
 #next {
@@ -253,7 +261,6 @@ small {
   #field {
     left: 4%;
     right: 4%;
-    column-gap: 6vw;
   }
   .target {
     padding: 7px;
@@ -305,7 +312,6 @@ small {
   }
   #field {
     inset: 29% 12% 20%;
-    gap: 6px 18vw;
   }
   .target {
     font-size: 18px;
@@ -342,12 +348,6 @@ small {
   display: inline-block;
   border: 6px solid transparent;
   border-left: 9px solid var(--cyan);
-}
-#field:has(.target:only-child) {
-  grid-template-columns: 1fr;
-}
-.target:only-child {
-  width: min(64%, 240px);
 }
 @media (max-height: 520px) and (max-width: 730px) {
   #hud {
@@ -487,7 +487,39 @@ footer button:not(#fire) {
     padding: 6px 12px;
   }
   main #field {
-    inset: 28% max(14%, 84px) 18%;
-    column-gap: 12vw;
+    inset: 28% max(4%, var(--pad)) 22%;
+  }
+}
+
+.target:nth-child(even) {
+  animation-direction: reverse;
+}
+@media (orientation: portrait) {
+  main #field {
+    inset: max(22%, 155px) 2% 20%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .target {
+    width: min(37cqw, 210px);
+    --dx: calc(25cqw - 50% - 6px);
+    --dy: max(0px, calc(16.66cqh - 50% - 6px));
+    min-height: clamp(40px, 6vh, 60px);
+    font-size: clamp(15px, 4vw, 22px);
+    padding: 2px;
+  }
+}
+#field:has(#next) {
+  grid-template-columns: 1fr;
+}
+/* Leave the middle clear so the turning barrel remains visible. */
+@media (min-width: 500px) {
+  #pad {
+    margin-right: 4px;
+  }
+  #fire {
+    margin-left: 4px;
+  }
+  #hint {
+    margin-left: auto;
   }
 }

@@ -31,13 +31,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
         p.set_viewport_size(dict(width=w,height=h))
         p.wait_for_timeout(200)
         p.screenshot(path=f'/tmp/game{w}.png')
+        first=p.locator('.target').first.bounding_box()
+        p.wait_for_timeout(450)
+        assert first!=p.locator('.target').first.bounding_box()
+        p.evaluate("""()=>{
+          const boxes=Array.from(field.children,n=>n.getBoundingClientRect())
+          for (const a of boxes) for (const b of boxes){
+            if(a!==b && a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom)
+              throw Error('Targets overlap')
+          }
+        }""")
     # Verify real touch events including left-thumb drag plus right-thumb fire.
     p.set_viewport_size(dict(width=844,height=390))
     p.wait_for_timeout(150)
     p.locator('.target').first.tap(force=True)
     assert p.evaluate("shots===0 && position===0")
+    p.evaluate("aimAt(10,10)")
     p.tap('#fire')
     assert p.evaluate('shots===1 && position===0')
+    p.evaluate('aimAt(422,195)')
     p.tap('#hint')
     box=p.locator('.clue').bounding_box()
     fire=p.locator('#fire').bounding_box()
@@ -49,7 +61,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     end=(422+(box['x']+box['width']/2-422)/1.45,195+(box['y']+box['height']/2-195)/1.45)
     touch("Move",end)
     touch("Move",end)
-    p.wait_for_timeout(90)
+    p.wait_for_timeout(40)
     p.screenshot(path='/tmp/lock.png')
     assert p.evaluate("document.querySelector('.clue').classList.contains('locked')")
     touch("Start",end,(fire['x']+30,fire['y']+30))
@@ -82,6 +94,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
         p.click("#next")
     assert "MISSION COMPLETE" in p.inner_text("#tag")
     assert int(p.evaluate("localStorage.hunterBest"))>0
+    # Motion is tested above. Freeze effects for the exhaustive synchronous sweep.
+    p.emulate_media(reduced_motion="reduce")
+    p.evaluate("()=>{effect=()=>{};impact=()=>{};arena.fire=()=>{}}")
     p.evaluate("""()=>{
         main.hidden=false
         let count=0
@@ -91,6 +106,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
             round=0
             loadRound()
             for(const word of tokens(sentence)){
+              if(new Set(choices).size!==6 || choices.filter(w=>!words.map(label).includes(w)).length<3)throw Error('decoys')
               const target=[...field.children].find(b=>b.textContent===label(word))
               if(!target)throw Error(sentence)
               hitNode(target)
