@@ -17,16 +17,6 @@ const shuffle = (list) => {
 };
 const tokens = (s) => s.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
 const label = (w) => w.replace(/^[“"‘(]+|[.,!?;:”")]+$/g, "").toLowerCase();
-function pool(name) {
-  const local = custom[level.value + "|" + name] || [];
-  return [
-    ...new Set(
-      [...(DATA[level.value][name] || []), ...local]
-        .flatMap((w) => [w[3], w[5], w[6]])
-        .filter((s) => s && tokens(s).length >= 2),
-    ),
-  ];
-}
 function options() {
   $("exit").href = "index.html#" + level.value;
   const names = new Set([
@@ -37,11 +27,11 @@ function options() {
   ]);
   topic.replaceChildren();
   for (let name of names)
-    if (pool(name).length) topic.add(new Option(name, name));
+    if (entriesFor(name).length) topic.add(new Option(name, name));
 }
 for (let key of Object.keys(DATA)) level.add(new Option(key, key));
-if (Object.hasOwn(DATA, location.hash.slice(1)))
-  level.value = location.hash.slice(1);
+if (Object.hasOwn(DATA, location.hash.slice(1).split("/")[0]))
+  level.value = location.hash.slice(1).split("/")[0];
 level.onchange = options;
 options();
 $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
@@ -100,7 +90,7 @@ function hud(msg) {
     msg ||
     [
       level.value,
-      "ROUND " + (round + 1) + "/" + missions.length,
+      "MISSION " + (round + 1) + "/" + missions.length,
       streak + " STREAK",
     ].join("  ·  ");
   $("sentence").textContent = done
@@ -114,6 +104,7 @@ function hud(msg) {
 }
 function hint() {
   if (done || paused) return;
+  if (focus.includes(position)) assisted = true;
   hinted = true;
   const index = choices.indexOf(label(words[position]));
   field.children[index]?.classList.add("clue");
@@ -359,6 +350,7 @@ function shoot() {
   arena.fire(x, y, correct);
   effect(correct);
   if (!correct) {
+    if (b && focus.includes(position)) incorrect = true;
     streak = 0;
     impact(b ? "WRONG WORD" : "MISS", false);
     b?.classList.add("wrong");
@@ -386,6 +378,7 @@ function shoot() {
   done = position === words.length;
   hud(done ? "Sentence complete  ✓" : null);
   if (done) {
+    recordMission();
     controls(false);
     speak(missions[round], true);
     field.replaceChildren();
@@ -407,6 +400,8 @@ function shoot() {
 }
 function loadRound() {
   words = tokens(missions[round]);
+  focus = focusPositions(words, plan[round].item.entry[0]);
+  assisted = incorrect = false;
   position = 0;
   done = false;
   hinted = false;
@@ -427,6 +422,7 @@ function showMenu(title, message) {
   $("tag").textContent = title;
   $("intro").textContent = message;
   $("settings").hidden = paused;
+  $("library").hidden = paused;
   $("restart").hidden = !paused;
   $("start").textContent = paused ? "Resume →" : "Play again →";
 }
@@ -443,18 +439,13 @@ function finish() {
   } catch {}
   $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
   showMenu(
-    "MISSION COMPLETE",
-    missions.length +
-      " sentences · " +
-      score +
-      " XP · " +
-      Math.round((100 * hits) / shots) +
-      "% accuracy · " +
-      centers +
-      " bullseyes",
+    "WORD HUNTER  /  3.0",
+    "Choose a topic for your next seven missions.",
   );
+  report(true);
 }
-$("start").onclick = () => {
+function begin(nextPlan) {
+  $("report").hidden = true;
   $("menu").hidden = true;
   $("pause").hidden = false;
   document.querySelector("main").hidden = false;
@@ -465,10 +456,15 @@ $("start").onclick = () => {
     speak(missions[round]);
     return;
   }
-  missions = shuffle(pool(topic.value)).slice(0, 5);
+  results = [];
+  plan = nextPlan;
+  missions = plan.map((r) => r.sentence);
   shots = hits = centers = round = score = streak = 0;
   loadRound();
-};
+}
+$("start").onclick = () =>
+  begin(paused ? plan : schedule(entriesFor(topic.value)));
+initLibrary();
 $("restart").onclick = () => {
   paused = false;
   showMenu("NEON DISTRICT", "Choose your level and topic for a new mission.");

@@ -523,3 +523,136 @@ footer button:not(#fire) {
     margin-left: auto;
   }
 }
+#report {
+  position: fixed;
+  inset: max(60px, calc(env(safe-area-inset-top) + 58px)) 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px var(--pad) max(24px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #080a20aa, #080a20f5);
+}
+.reportBody {
+  max-width: 700px;
+  margin: auto;
+  background: #0b1028f5;
+  border: 1px solid #40436c;
+  border-radius: 20px;
+  padding: clamp(12px, 4vw, 26px);
+  overflow-wrap: anywhere;
+}
+#reportTag {
+  font: bold 12px monospace;
+  letter-spacing: 1.6px;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+#reportTitle {
+  font: italic 900 clamp(24px, 5vw, 36px) system-ui;
+  letter-spacing: -1px;
+  margin: 4px 0 14px;
+  outline: none;
+}
+#metrics,
+#filters,
+.wordactions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#metrics div {
+  flex: 1 1 100px;
+  min-width: 0;
+  background: #171f41;
+  border-top: 2px solid #6059ae;
+  padding: 10px;
+  border-radius: 8px;
+}
+#metrics b {
+  display: block;
+  color: var(--cyan);
+  font: 800 22px system-ui;
+}
+#metrics span,
+#explain,
+.wordcard .attempt {
+  font: 13px/1.45 system-ui;
+  color: #c6c8e7;
+}
+#filters select,
+.wordactions button {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+}
+#list {
+  display: grid;
+  gap: 8px;
+}
+.wordcard {
+  border: 1px solid #353e68;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: #101633;
+}
+.wordcard summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  cursor: pointer;
+  list-style: none;
+}
+.wordcard summary::-webkit-details-marker {
+  display: none;
+}
+.wordcard summary:after {
+  content: "+";
+  font: 22px monospace;
+  color: var(--cyan);
+}
+.wordcard details summary {
+  border-top: 1px solid #333956;
+  font-size: 14px;
+  justify-content: space-between;
+}
+.wordcard details[open] > summary:after,
+.wordcard[open] > summary:after {
+  content: "−";
+}
+.wordcard summary span {
+  margin-left: auto;
+  font: 600 12px system-ui;
+  color: #b8c1df;
+}
+.wordcard .Independent {
+  color: #88ffbd;
+}
+.wordcard .Review {
+  color: #ff90ad;
+}
+.wordcard .Learning {
+  color: #ffda86;
+}
+.wordcard p {
+  margin: 6px 0 12px;
+}
+#storageWarning {
+  color: #ffda86;
+}
+#metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 570px) {
+  #metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #metrics div {
+    display: flex;
+    flex-direction: column;
+    padding: 7px 10px;
+  }
+}

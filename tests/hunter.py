@@ -80,7 +80,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     })""")
     p.click("#pause")
     p.click("#start")
-    for i in range(5):
+    assert p.evaluate('missions.length===7 && new Set(missions).size===7')
+    for i in range(7):
         p.evaluate("""()=>{
         const start=lines.length-position
         let count=0
@@ -92,19 +93,66 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
         if(!done || lines.at(-1)!==missions[round] || lines.length-start!==words.length+1)throw Error('speech')
         }""")
         p.click("#next")
-    assert "MISSION COMPLETE" in p.inner_text("#tag")
+    assert "Session complete" in p.inner_text("#reportTitle")
+    assert p.locator(".wordcard").count()==5
+    assert p.evaluate("results.length===7 && results.every(r=>r.status==='Learning'||r.status==='Review')")
+    p.set_viewport_size(dict(width=390,height=844))
+    p.screenshot(path="/tmp/summary-v3.png")
+    p.click(".wordcard:first-child > summary")
+    p.click(".wordcard:first-child details summary")
+    p.click("#allWords")
+    assert p.locator(".wordcard").count()==5
+    p.reload()
+    p.click("#library")
+    assert p.locator(".wordcard").count()==5
+    p.click("#practice")
+    assert p.evaluate("plan.length===7 && plan.every(r=>progress[r.item.key])")
+    p.evaluate("""()=>{
+      aimAt(5,5);shoot()
+      while(!done){
+        const target=[...field.children].find(b=>b.textContent===label(words[position]))
+        const rect=target.getBoundingClientRect()
+        aimAt(rect.x+rect.width/2,rect.y+rect.height/2)
+        shoot()
+      }
+      if(results[0].status!=='Independent'||shots===hits)throw Error('empty shot')
+    }""")
+    p.click("#next")
+    p.evaluate("""()=>{
+      while(!done){
+        function hit(word){
+          const rect=[...field.children].find(b=>b.textContent===word).getBoundingClientRect()
+          aimAt(rect.x+rect.width/2,rect.y+rect.height/2)
+          shoot()
+        }
+        const word=label(words[position])
+        if(focus.includes(position))hit(choices.find(c=>c!==word))
+        hit(word)
+      }
+      if(results[1].status!=='Review')throw Error('wrong word')
+    }""")
     assert int(p.evaluate("localStorage.hunterBest"))>0
     # Motion is tested above. Freeze effects for the exhaustive synchronous sweep.
     p.emulate_media(reduced_motion="reduce")
     p.evaluate("()=>{effect=()=>{};impact=()=>{};arena.fire=()=>{}}")
     p.evaluate("""()=>{
+        window.hitNode=node=>{
+          const rect=node.getBoundingClientRect()
+          aimAt(rect.x+rect.width/2,rect.y+rect.height/2)
+          shoot()
+        }
         main.hidden=false
+        recordMission=()=>{}
+        const customItem={key:'mine',examples:['We follow up.']}
+        if(schedule([customItem]).length!==7||schedule([customItem],true).length!==1)throw Error('small deck')
         let count=0
         for(const lvl of Object.values(DATA)) for(const topicWords of Object.values(lvl)){
           for(const entry of topicWords)for(const sentence of [entry[3],entry[5],entry[6]]){
+            plan=[{item:{entry},sentence}]
             missions=[sentence]
             round=0
             loadRound()
+            if(!focus.length) throw Error(entry[0]+" in "+sentence)
             for(const word of tokens(sentence)){
               if(new Set(choices).size!==6 || choices.filter(w=>!words.map(label).includes(w)).length<3)throw Error('decoys')
               const target=[...field.children].find(b=>b.textContent===label(word))
