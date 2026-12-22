@@ -6,7 +6,7 @@
   /><meta name="theme-color" content="#173c36" /><link
     rel="manifest"
     href="manifest.json"
-  /><link rel="apple-touch-icon" href="icon-192.png" /><title>
+  /><link rel="apple-touch-icon" href="icon-192.png" /><link rel="stylesheet" href="relations.css"><title>
     Vocabulary Lab</title
   ><style>
     * {
@@ -210,7 +210,7 @@
     <div id="app"></div>
     <p id="notice" aria-live="polite"></p>
   </main>
-  <script src="data.js"></script>
+  <script src="word-data.js"></script><script src="relations.js"></script><script src="data.js"></script>
   <script src="art.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
@@ -278,7 +278,7 @@
     }
     function home() {
       topic = "";
-      app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><a id="hunter" href="hunter.html#${level}"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#57fbff" stroke-width="2"><circle cx="21" cy="21" r="15"/><path d="M21 0v13m0 16v13M0 21h13m16 0h13"/><circle cx="21" cy="21" r="3" fill="#ff4faf" stroke="none"/></svg><span><strong>Word Hunter 3D</strong><small>${level} · Shoot words to build sentences</small></span><span>›</span></a><div class="topics">${topics()
+      app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><a id="hunter" href="hunter.html#${level}"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#57fbff" stroke-width="2"><circle cx="21" cy="21" r="15"/><path d="M21 0v13m0 16v13M0 21h13m16 0h13"/><circle cx="21" cy="21" r="3" fill="#ff4faf" stroke="none"/></svg><span><strong>Word Hunter 3D</strong><small>${level} · Shoot words to build sentences</small></span><span>›</span></a><div class="row">${level==="B2"?'<a href="hunter.html#B2/meetings">Chapter 1 · Meetings and Discussions</a>':""}<a href="hunter.html#${level}/collection">My Vocabulary · Word Hunter</a><a href="words.html">Word connections · B2</a></div><div class="topics">${topics()
         .map(
           (t) =>
             `<button class="topic" data-topic="${esc(t)}">${ICONS[t] || "📚"}<b>${esc(t)}</b><small>${(DATA[level]?.[t] || []).length + (store.custom[level + "|" + t] || []).length} words · ${store.scores[level + "|" + t] ?? "–"} best</small></button>`,
@@ -345,6 +345,7 @@ ${quiz ? `<div class="options">${choices.map((c) => `<button data-answer="${esc(
 <div id="notes">${notes}</div>
 ${!quiz && customIndex >= 0 ? '<button id="edit">Edit word</button>' : ""}<p id="feedback" aria-live="polite"></p><div class="row"><button id="sound" ${quiz ? "disabled" : ""}>🔊 Listen</button><button id="slow" ${quiz ? "disabled" : ""}>🐢 Slow</button><button id="mark" ${quiz ? "disabled" : ""}>${store.known[key() + "|" + en] ? "★ Saved" : "☆ Save"}</button></div></div><div class="row"><button id="prev" ${i === 0 || quiz ? "disabled" : ""}>← Back</button><button id="next" class="primary" ${quiz ? "disabled" : ""}>${i === words().length - 1 ? "Finish" : "Next →"}</button></div>`;
       $("home").onclick = home;
+      if (!quiz && customIndex<0 && level==="B2" && topic==="Work") wordRelations.append($("notes"),en);
       if (quiz && $("examples")) $("examples").hidden = true;
       if ($("edit")) $("edit").onclick = () => addForm(customIndex);
       window.scrollTo(0, 0);
