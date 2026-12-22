@@ -148,9 +148,6 @@ function brief(n) {
 }
 function startLevel(n) {
   if (!unlocked(n)) return;
-  level.value = "B2";
-  options();
-  topic.value = "Work";
   $("campaign").hidden = true;
   begin(chapterPlan(n));
 }
@@ -161,6 +158,7 @@ function chapterResult() {
   if (panel.hidden) return;
   const total = results.filter((r) => r.status === "Independent").length;
   best[n] = Math.max(best[n] || 0, total);
+  renderChapters();
   try {
     localStorage.setItem(campaignKey, JSON.stringify(best));
   } catch {
@@ -179,7 +177,35 @@ function chapterResult() {
   $("reportBack").textContent = "Retry level";
   $("reportBack").onclick = () => startLevel(n);
 }
-$("meetings").onclick = showMap;
+function renderChapters() {
+  const passed = chapter.filter((_, i) => best[i] >= 5).length;
+  const rows = wordChapters.map((title, i) => {
+    const row = node("button");
+    row.disabled = i !== 0;
+    const info = node("span");
+    info.append(node("b", title));
+    if (i === 0) {
+      row.id = "meetings";
+      row.onclick = showMap;
+      const bar = node("progress");
+      bar.max = chapter.length;
+      bar.value = passed;
+      bar.setAttribute("aria-label", "Levels complete");
+      info.append(
+        node("small", passed + " of " + chapter.length + " levels complete"),
+        bar,
+      );
+    } else {
+      info.append(node("small", "Locked · Coming soon"));
+    }
+    const icon = node("span", i ? "" : "→", i ? "lock" : "arrow");
+    icon.setAttribute("aria-hidden", "true");
+    row.append(node("span", number(i), "chapterNumber"), info, icon);
+    return row;
+  });
+  $("chapters").replaceChildren(...rows);
+}
+renderChapters();
 $("leaveChapter").onclick = () => {
   $("campaign").hidden = true;
   closeReport();

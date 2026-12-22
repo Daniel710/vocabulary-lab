@@ -663,18 +663,6 @@ footer button:not(#fire) {
   padding: 8px var(--pad) max(30px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
-#meetings {
-  border: 1px solid #9552eb;
-  background: linear-gradient(120deg, #371c67, #1e255a);
-  text-align: left;
-  line-height: 1.5;
-  font-size: 13px;
-  color: #ddc6ff;
-}
-#meetings strong {
-  color: white;
-  font-size: 16px;
-}
 #chapterBody {
   margin-top: 14px;
 }
@@ -800,4 +788,131 @@ main #field.answers .target {
   main #field.answers {
     top: max(32%, 190px);
   }
+}
+#menu {
+  top: max(62px, calc(env(safe-area-inset-top) + 52px));
+  height: auto;
+  padding-block: 8px max(18px, env(safe-area-inset-bottom));
+  align-items: flex-start;
+}
+.panel {
+  width: min(500px, 100%);
+  min-width: 0;
+}
+.panel h1 {
+  font-size: clamp(26px, 7.6vw, 42px);
+  margin: 15px 0 22px;
+}
+.panel h1 br {
+  display: none;
+}
+#settings {
+  grid-template-columns: minmax(65px, 1fr) 2.6fr;
+}
+#settings select {
+  padding-inline: 7px;
+  font-size: 16px;
+}
+.tools {
+  position: relative;
+  margin: 8px 0 14px;
+}
+.tools #library {
+  position: absolute;
+  right: 0;
+  width: auto;
+  margin: 0;
+}
+.tools #library,
+.tools summary {
+  color: var(--cyan);
+  font: 600 14px/44px system-ui;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.tools summary {
+  width: fit-content;
+}
+.tools p {
+  margin: 0;
+  font-size: 14px;
+}
+#path h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+#path h2 span {
+  color: #adaed6;
+  font: 14px monospace;
+}
+#chapters button {
+  display: grid;
+  grid-template-columns: 26px 1fr 18px;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  font-size: 15px;
+  padding: 14px 10px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff20;
+  border-radius: 0;
+  color: #c7c8df;
+  background: none;
+  cursor: default;
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+#chapters small {
+  display: block;
+  font: 13px system-ui;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.chapterNumber {
+  font: bold 16px monospace;
+}
+#chapters #meetings {
+  cursor: pointer;
+  color: white;
+  background: linear-gradient(110deg, #134052, #262052);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+}
+#meetings .chapterNumber,
+.arrow {
+  color: var(--cyan);
+}
+#meetings small {
+  color: #d3edff;
+}
+#meetings progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  margin: 9px 0 0;
+  accent-color: var(--cyan);
+}
+.arrow {
+  font-size: 20px;
+}
+.lock {
+  width: 14px;
+  height: 11px;
+  border: 2px solid;
+  border-radius: 3px;
+  position: relative;
+  margin-top: 5px;
+}
+.lock:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 6px;
+  height: 7px;
+  border: 2px solid;
+  border-radius: 6px 6px 0 0;
 }

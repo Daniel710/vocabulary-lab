@@ -6,7 +6,9 @@
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   />
   <meta name="theme-color" content="#090c26" />
-  <link rel="stylesheet" href="relations.css"><title>Word Hunter 3D · Vocabulary Lab</title>
+  <link rel="stylesheet" href="relations.css" /><title>
+    Word Hunter 3D · Vocabulary Lab
+  </title>
   <link rel="stylesheet" href="hunter.css" />
   <body>
     <canvas aria-hidden="true"></canvas>
@@ -54,27 +56,48 @@
       <div class="panel">
         <div id="tag">WORD HUNTER / 3.0</div>
         <h1>WORD <br /><em>HUNTER</em> <sup>3D</sup></h1>
-        <p id="intro">
-          Listen, then shoot the words in order. Drag to aim or use the left
-          stick. Press FIRE or Space when the sight turns green. Center hits
-          earn bonus XP.
-        </p>
-        <div id="settings">
-          <label>Level<select id="level"></select></label>
-          <label>Topic<select id="topic"></select></label>
+        <p id="intro" hidden></p>
+        <div id="path">
+          <div id="settings">
+            <label
+              >Level
+              <select id="level">
+                <option disabled>A1 · Locked</option>
+                <option disabled>A2 · Locked</option>
+                <option disabled>B1 · Locked</option>
+                <option selected>B2</option>
+                <option disabled>C1 · Locked</option>
+              </select>
+            </label>
+            <label
+              >Context
+              <select id="topic">
+                <option>Work &amp; Business</option>
+              </select>
+            </label>
+          </div>
+          <div class="tools">
+            <button id="library">My Vocabulary</button>
+            <details>
+              <summary>How to play</summary>
+              <p>
+                Listen and shoot in order. Drag or use the left stick to aim.
+                Press FIRE or Space when the sight turns green. Center hits earn
+                bonus XP.
+              </p>
+            </details>
+          </div>
+          <h2>Chapters <span>10</span></h2>
+          <div id="chapters"></div>
         </div>
-        <button class="go" id="start">Start 7 missions &nbsp; →</button>
-        <button id="meetings">
-          B2 · Work &amp; Business <br /><strong
-            >Meetings and Discussions →</strong
-          >
-        </button>
-        <button id="library">My Vocabulary</button>
-        <button id="restart" hidden>New mission</button>
+        <button class="go" id="start" hidden>Resume →</button>
+        <button id="restart" hidden>Back to chapters</button>
         <small id="record"></small>
       </div>
     </section>
-    <script src="word-data.js"></script><script src="relations.js"></script><script src="data.js"></script>
+    <script src="word-data.js"></script>
+    <script src="relations.js"></script>
+    <script src="data.js"></script>
     <section id="report" hidden aria-labelledby="reportTitle">
       <div class="reportBody">
         <span id="reportTag"></span>
@@ -107,7 +130,7 @@
     <script src="arena.js"></script>
     <section id="campaign" hidden>
       <div class="reportBody">
-        <button id="leaveChapter">‹ Game menu</button>
+        <button id="leaveChapter">‹ All chapters</button>
         <div id="chapterBody"></div>
       </div>
     </section>

@@ -182,7 +182,7 @@ function report(summary) {
   $("reportTitle").textContent = summary ? "Session complete" : "My Vocabulary";
   $("reportTitle").focus({ preventScroll: true });
   $("reportTag").textContent = summary
-    ? level.value +
+    ? results[0].item.lvl +
       "  /  " +
       (new Set(results.map((r) => r.item.name)).size > 1
         ? "Mixed practice"
@@ -193,7 +193,7 @@ function report(summary) {
     : "WORD HUNTER  /  3.0";
   $("reportBack").textContent = summary ? "Play again" : "Back to game";
   $("reportBack").onclick = summary
-    ? () => begin(schedule(entriesFor(topic.value)))
+    ? () => begin(schedule(items, true))
     : closeReport;
   $("allWords").hidden = !summary;
   $("chapterResult").hidden = true;
@@ -270,9 +270,6 @@ function report(summary) {
   $("practice").hidden = !weak.length;
   $("practice").textContent = "Practice mistakes & hints (" + weak.length + ")";
   $("practice").onclick = () => {
-    level.value = weak[0].lvl;
-    options();
-    topic.value = weak[0].name === meetingName ? "Work" : weak[0].name;
     begin(schedule(weak, true));
   };
 }
