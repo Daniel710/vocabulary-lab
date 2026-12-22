@@ -25,6 +25,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     p.reload()
     context.set_offline(True)
     p.click('a[href*="meetings"]')
+    p.locator(".levelGrid").wait_for()
     assert p.locator(".levelGrid button:disabled").count()==19
     p.screenshot(path="/tmp/map.png")
     p.click(".currentLevel")
@@ -79,6 +80,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     p.reload()
     assert p.locator(".levelGrid button:disabled").count()==0
     p.click("#leaveChapter")
+    assert "20 of 20 levels complete" in p.inner_text("#meetings")
+    assert p.locator("#chapters button:disabled").count()==9
     p.click("#library")
     p.select_option("#filterTopic","Meetings and Discussions")
     assert p.locator(".wordcard").count()==100

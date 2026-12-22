@@ -17,23 +17,7 @@ const shuffle = (list) => {
 };
 const tokens = (s) => s.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
 const label = (w) => w.replace(/^[“"‘(]+|[.,!?;:”")]+$/g, "").toLowerCase();
-function options() {
-  $("exit").href = "index.html#" + level.value;
-  const names = new Set([
-    ...Object.keys(DATA[level.value]),
-    ...Object.keys(custom)
-      .filter((k) => k.startsWith(level.value + "|"))
-      .map((k) => k.slice(3)),
-  ]);
-  topic.replaceChildren();
-  for (let name of names)
-    if (entriesFor(name).length) topic.add(new Option(name, name));
-}
-for (let key of Object.keys(DATA)) level.add(new Option(key, key));
-if (Object.hasOwn(DATA, location.hash.slice(1).split("/")[0]))
-  level.value = location.hash.slice(1).split("/")[0];
-level.onchange = options;
-options();
+$("exit").href = "index.html#B2";
 $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
 let missions,
   round,
@@ -91,7 +75,7 @@ function hud(msg) {
   $("status").textContent =
     msg ||
     [
-      plan[round]?.mode || level.value,
+      plan[round]?.mode || plan[round]?.item.lvl || level.value,
       (plan[round]?.mode ? "" : "MISSION ") +
         (round + 1) +
         "/" +
@@ -447,16 +431,17 @@ function showMenu(title, message) {
   document.querySelector("main").hidden = true;
   $("tag").textContent = title;
   $("intro").textContent = message;
-  $("settings").hidden = paused;
-  $("library").hidden = paused;
-  $("meetings").hidden = paused;
-  $("restart").hidden = !paused;
-  $("start").textContent = paused ? "Resume →" : "Play again →";
+  $("intro").hidden = !paused;
+  $("path").hidden = paused;
+  $("restart").hidden = $("start").hidden = !paused;
 }
 function pause() {
   if ($("pause").hidden) return;
   paused = true;
-  showMenu("MISSION PAUSED", topic.value + " · " + score + " XP");
+  showMenu(
+    "MISSION PAUSED",
+    (plan[round].item.name || topic.value) + " · " + score + " XP",
+  );
 }
 function finish() {
   paused = false;
@@ -465,10 +450,7 @@ function finish() {
     localStorage.setItem("hunterBest", record);
   } catch {}
   $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
-  showMenu(
-    "WORD HUNTER  /  3.0",
-    "Choose a topic for your next seven missions.",
-  );
+  showMenu("WORD HUNTER / 3.0", "");
   report(true);
 }
 function begin(nextPlan) {
@@ -489,12 +471,11 @@ function begin(nextPlan) {
   shots = hits = centers = round = score = streak = 0;
   loadRound();
 }
-$("start").onclick = () =>
-  begin(paused ? plan : schedule(entriesFor(topic.value)));
+$("start").onclick = () => begin(plan);
 initLibrary();
 $("restart").onclick = () => {
   paused = false;
-  showMenu("NEON DISTRICT", "Choose your level and topic for a new mission.");
+  showMenu("WORD HUNTER / 3.0", "");
 };
 $("hint").onclick = hint;
 $("listen").onclick = () => playPrompt();

@@ -26,7 +26,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     context.set_offline(True)
     p.click("#hunter")
     p.screenshot(path='/tmp/lobby.png')
-    p.click("#start")
+    assert p.input_value("#level") == "B2"
+    assert p.locator("#level option:enabled").count() == 1
+    assert p.input_value("#topic") == "Work & Business"
+    assert p.locator("#chapters button:disabled").count() == 9
+    assert not p.is_visible("#start")
+    assert p.evaluate("menu.scrollWidth <= menu.clientWidth")
+    p.click("#meetings")
+    assert p.locator(".levelGrid button:disabled").count() == 19
+    p.click("#leaveChapter")
+    # Exercise the general practice engine independently of chapter missions.
+    p.evaluate("begin(schedule(entriesFor('Work')))")
     for w,h in [(390,844),(844,390),(1280,720),(568,320)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.wait_for_timeout(200)
