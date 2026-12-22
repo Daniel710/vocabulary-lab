@@ -33,6 +33,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     p.fill('#search','eat')
     assert 'food' in p.inner_text('details[open]')
     p.click('#reset')
+    for chapter in range(1,11):
+        p.select_option('#chapter',str(chapter))
+        assert p.inner_text('#count')=='100 results'
+    p.select_option('#chapter','6')
+    p.fill('#search','charge')
+    assert 'To ask' in p.inner_text('.currentMeaning')
+    assert 'battery' in p.inner_text('.otherMeanings')
+    assert 'crime' in p.inner_text('.otherMeanings')
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.click('#reset')
     p.select_option('#chapter','1')
     assert p.inner_text('#count')=='100 results'
     p.evaluate("""()=>{
@@ -40,6 +50,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
       for(const r of wordData){
         if(!r['Similar meaning']?.length)throw Error(r.term)
         const content=wordRelations.content(r,true)
+        if(!r.definition?.trim() || !content.querySelector('.currentMeaning').textContent.includes(r.definition)) throw Error(r.term)
+        for(const sense of r.senses || []){
+          if(!r.example || !sense.type || !sense.definition || !sense.example)throw Error(r.term)
+        }
         for(const button of content.querySelectorAll('button')){
           button.click()
           if(lines.at(-1)!==button.textContent)throw Error(r.term)

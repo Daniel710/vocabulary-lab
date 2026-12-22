@@ -56,3 +56,29 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.wordLinks .meaning {
+  padding: 12px 0;
+  border-top: 1px solid #259d914d;
+}
+.wordLinks .currentMeaning {
+  margin: 12px 0;
+  padding: 12px;
+  background: #24bdaa12;
+  border: none;
+  border-left: 4px solid #149488;
+  border-radius: 6px;
+}
+.wordLinks .meaning strong {
+  font-size: 13px;
+}
+.wordLinks .meaning p {
+  margin: 5px 0 8px;
+}
+.wordLinks .meaning button.sayWord {
+  font-style: italic;
+  font-weight: 400;
+}
+.otherMeanings > strong {
+  display: block;
+  margin: 22px 0 8px;
+}

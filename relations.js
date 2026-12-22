@@ -46,6 +46,19 @@ const wordRelations = (() => {
     };
     return btn;
   }
+  function meaning(label, sense, feedback, primary = false) {
+    const box = make(
+      "div",
+      null,
+      primary ? "meaning currentMeaning" : "meaning",
+    );
+    box.append(
+      make("strong", label + " · " + sense.type),
+      make("p", sense.definition),
+    );
+    if (sense.example) box.append(spoken(sense.example, feedback));
+    return box;
+  }
   function content(row, includeTerm = false) {
     const root = make("div", null, "wordLinks");
     const feedback = make("div", null, "voiceFeedback");
@@ -53,8 +66,14 @@ const wordRelations = (() => {
     root.append(feedback);
     if (includeTerm) {
       root.append(spoken(row.term, feedback));
-      if (row.definition) root.append(make("p", row.definition));
-      if (row.example) root.append(make("p", row.example, "usage"));
+      root.append(
+        meaning(
+          row.senses ? "1 · In this context" : "In this context",
+          row,
+          feedback,
+          true,
+        ),
+      );
     }
     if (row.base)
       root.append(make("p", "Word family of “" + row.base + "”", "baseLabel"));
@@ -67,6 +86,14 @@ const wordRelations = (() => {
       for (const word of values) controls.append(spoken(word, feedback));
       line.append(controls);
       root.append(line);
+    }
+    if (row.senses?.length) {
+      const other = make("div", null, "otherMeanings");
+      other.append(make("strong", "Other common uses of “" + row.term + "”"));
+      row.senses.forEach((sense, index) =>
+        other.append(meaning(String(index + 2), sense, feedback)),
+      );
+      root.append(other);
     }
     return root;
   }

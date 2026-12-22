@@ -195,8 +195,10 @@
       el("search").value = el("chapter").value = el("type").value = "";
       filter();
     };
-    if (location.hash === "#innovation" || location.hash === "#eat")
-      el("search").value = location.hash.slice(1);
+    const linked = wordData.find(
+      (r) => "#" + encodeURIComponent(r.term) === location.hash,
+    );
+    if (linked) el("search").value = linked.term;
     filter();
   </script>
 </html>
