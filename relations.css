@@ -1,0 +1,58 @@
+.wordLinks {
+  font: 15px/1.45 system-ui;
+  padding: 6px 0 12px;
+  overflow-wrap: anywhere;
+}
+.wordLinks .linkLine {
+  margin: 10px 0;
+}
+.linkLine strong {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 4px;
+}
+.linkLine > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wordLinks button.sayWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  padding: 8px 10px;
+  width: auto;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 12px;
+  font: 600 15px system-ui;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid #259d914d;
+  background: #24bdaa17;
+  color: inherit;
+}
+.sayWord:before {
+  content: "▶︎";
+  font-size: 11px;
+  opacity: 0.8;
+}
+.wordLinks button.sayWord:active,
+.wordLinks button.sayWord:focus-visible {
+  background: #18b6a84d;
+}
+.voiceFeedback:not(:empty) {
+  padding: 6px;
+  font-weight: 600;
+}
+.baseLabel,
+.usage {
+  font-style: italic;
+}
+.familyPanel summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}

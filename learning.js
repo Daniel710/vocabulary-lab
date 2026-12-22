@@ -152,6 +152,8 @@ function wordCard(item, attempts, briefing = false) {
     examples.append(example);
   }
   card.append(actions, gloss, examples);
+  if (item.name === meetingName || (item.lvl === "B2" && item.name === "Work"))
+    wordRelations.append(card, word);
   if (attempts)
     for (const attempt of attempts)
       card.append(

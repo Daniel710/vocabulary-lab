@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>Word connections · Vocabulary Lab</title>
+  <link rel="stylesheet" href="relations.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #173c36;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px 70px;
+    }
+    a {
+      color: inherit;
+    }
+    h1 {
+      font-size: 34px;
+      letter-spacing: -1.4px;
+      line-height: 1.05;
+      margin: 14px 0;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    small {
+      font-size: 13px;
+      color: #49665f;
+    }
+    input,
+    select,
+    button {
+      border: 1px solid #c6d4cd;
+      border-radius: 12px;
+      background: white;
+      color: inherit;
+      font: inherit;
+      padding: 10px;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    input {
+      width: 100%;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 9px 0;
+    }
+    select {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+    }
+    nav button,
+    #more {
+      background: #173c36;
+      color: white;
+    }
+    details {
+      border-radius: 15px;
+      background: white;
+      border: 1px solid #d9e2da;
+      margin: 9px 0;
+      padding: 0 15px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 13px 0;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    summary small {
+      display: block;
+      font-weight: 400;
+    }
+    details[open] summary {
+      border-bottom: 1px solid #d9e2da;
+    }
+    #more {
+      width: 100%;
+    }
+  </style>
+  <main>
+    <a href="index.html#B2">‹ Vocabulary Lab</a>
+    <h1>Word connections</h1>
+    <small>B2 · Work &amp; Business · 1,000 items + 2 bonus examples</small>
+    <p>
+      Find a word or a related form. Tap any ▶︎ button to listen. Similar
+      meanings depend on context. Contrasts include opposites and contrasting
+      situations.
+    </p>
+    <input
+      type="search"
+      id="search"
+      placeholder="Try innovation, eat or agree"
+      aria-label="Search vocabulary"
+    />
+    <nav>
+      <select id="chapter" aria-label="Chapter">
+        <option value="">All chapters</option>
+      </select>
+      <select id="type" aria-label="Type">
+        <option value="">All language types</option></select
+      ><button id="reset">Clear</button>
+    </nav>
+    <small id="count" role="status"></small>
+    <div id="list"></div>
+    <button id="more">Show more</button>
+  </main>
+  <script src="word-data.js"></script>
+  <script src="relations.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    wordChapters.forEach((name, i) =>
+      el("chapter").add(new Option(i + 1 + " · " + name, i + 1)),
+    );
+    el("chapter").add(new Option("Bonus examples", 0));
+    for (const type of [...new Set(wordData.map((r) => r.type))].sort())
+      el("type").add(new Option(type, type));
+    const { normalize, content, groups } = wordRelations;
+    let matches = [],
+      shown;
+    function more() {
+      for (const row of matches.slice(shown, shown + 30)) {
+        const card = document.createElement("details"),
+          title = document.createElement("summary"),
+          tag = document.createElement("small");
+        title.textContent = row.term;
+        tag.textContent =
+          row.type +
+          " · " +
+          (row.chapter
+            ? "Ch. " +
+              row.chapter +
+              " / " +
+              row.level +
+              " · " +
+              row.topic +
+              (row.chapter > 1 ? " · Proposed" : "")
+            : "Bonus example");
+        title.append(tag);
+        card.append(title);
+        card.ontoggle = () => {
+          if (card.open && card.children.length === 1)
+            card.append(content(row, true));
+        };
+        el("list").append(card);
+        if (normalize(row.term) === normalize(el("search").value))
+          card.open = true;
+      }
+      shown += 30;
+      el("more").hidden = shown >= matches.length;
+    }
+    function filter() {
+      let q = normalize(el("search").value),
+        chapter = el("chapter").value,
+        type = el("type").value;
+      matches = wordData.filter(
+        (r) =>
+          (!chapter || r.chapter === Number(chapter)) &&
+          (!type || r.type === type) &&
+          (!q ||
+            [r.term, ...groups.flatMap((k) => r[k] || [])].some((v) =>
+              normalize(v).includes(q),
+            )),
+      );
+      if (q)
+        matches.sort(
+          (a, b) =>
+            Number(normalize(b.term) === q) - Number(normalize(a.term) === q),
+        );
+      el("count").textContent = matches.length + " results";
+      el("list").replaceChildren();
+      shown = 0;
+      more();
+    }
+    for (const id of ["chapter", "type", "search"]) el(id).oninput = filter;
+    el("more").onclick = more;
+    el("reset").onclick = () => {
+      el("search").value = el("chapter").value = el("type").value = "";
+      filter();
+    };
+    if (location.hash === "#innovation" || location.hash === "#eat")
+      el("search").value = location.hash.slice(1);
+    filter();
+  </script>
+</html>
