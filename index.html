@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" hidden>
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -116,6 +116,8 @@
     a {
       color: #173c36;
     }
+    #profile:not([hidden]) { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;background:#e0ecdf;border:1px solid #c6ddc9;border-radius:14px;font-size:15px;font-weight:650;text-decoration:none;overflow-wrap:anywhere }
+    #profile::before {content:"";width:26px;height:26px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 35%,#d9f3ad 19%,transparent 21%),radial-gradient(circle at 50% 94%,#d9f3ad 34%,transparent 36%),#195346}
     #notice {
       font-size: 13px;
     }
@@ -207,14 +209,14 @@
   <main>
     <small>YOUR ENGLISH STUDIO</small>
     <h1>Vocabulary Lab</h1>
-    <a hidden id="profile" href="account.html">Sign in to sync</a>
+    <a hidden id="profile" href="account.html">My account →</a>
     <div id="app"></div>
     <p id="notice" aria-live="polite"></p>
   </main>
-    <script src="cloud-config.js"></script><script src="supabase.js"></script><script src="player.js"></script>
-  <script src="word-data.js"></script><script src="relations.js"></script><script src="data.js"></script>
-  <script src="art.js"></script>
-  <script>
+
+  <script type="text/plain" data-app="word-data.js"></script><script type="text/plain" data-app="relations.js"></script><script type="text/plain" data-app="data.js"></script>
+  <script type="text/plain" data-app="art.js"></script>
+  <script type="text/plain" data-app="">
     const $ = (id) => document.getElementById(id),
       app = $("app");
     let store = { custom: {}, known: {}, scores: {} };
@@ -460,7 +462,10 @@ ${!quiz && customIndex >= 0 ? '<button id="edit">Edit word</button>' : ""}<p id=
     }
     if(Object.hasOwn(DATA,location.hash.slice(1))) level=location.hash.slice(1);
     home();
-    if ("serviceWorker" in navigator && window.isSecureContext)
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+
   </script>
+  <script src="cloud-config.js"></script>
+  <script src="supabase.js"></script>
+  <script src="player.js"></script>
+  <script src="access.js"></script>
 </html>

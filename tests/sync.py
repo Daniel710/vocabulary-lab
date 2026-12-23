@@ -34,6 +34,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/cloud-config.js", lambda r: r.fulfill(content_type="application/javascript",
             body="const cloudConfig={url:location.origin,publishableKey:'test'}"))
+        page.route("**/auth/v1/user", lambda r:r.fulfill(json={"id":"player","email":"test@example.org"}))
         page.route("**/rest/v1/player_progress*", endpoint)
         page.goto(base + "/account.html")
         expect(page.locator("#login")).to_be_visible()

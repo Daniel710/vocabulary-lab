@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" hidden>
   <meta charset="utf-8" />
   <meta
     name="viewport"
@@ -95,10 +95,10 @@
         <small id="record"></small>
       </div>
     </section>
-    <script src="cloud-config.js"></script><script src="supabase.js"></script><script src="player.js"></script>
-    <script src="word-data.js"></script>
-    <script src="relations.js"></script>
-    <script src="data.js"></script>
+
+    <script type="text/plain" data-app="word-data.js"></script>
+    <script type="text/plain" data-app="relations.js"></script>
+    <script type="text/plain" data-app="data.js"></script>
     <section id="report" hidden aria-labelledby="reportTitle">
       <div class="reportBody">
         <span id="reportTag"></span>
@@ -128,16 +128,20 @@
         </div>
       </div>
     </section>
-    <script src="arena.js"></script>
+    <script type="text/plain" data-app="arena.js"></script>
     <section id="campaign" hidden>
       <div class="reportBody">
         <button id="leaveChapter">‹ All chapters</button>
         <div id="chapterBody"></div>
       </div>
     </section>
-    <script src="meetings.js"></script>
-    <script src="learning.js"></script>
-    <script src="hunter.js"></script>
-    <script src="campaign.js"></script>
+    <script type="text/plain" data-app="meetings.js"></script>
+    <script type="text/plain" data-app="learning.js"></script>
+    <script type="text/plain" data-app="hunter.js"></script>
+    <script type="text/plain" data-app="campaign.js"></script>
+  <script src="cloud-config.js"></script>
+  <script src="supabase.js"></script>
+  <script src="player.js"></script>
+  <script src="access.js"></script>
   </body>
 </html>

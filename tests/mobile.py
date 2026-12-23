@@ -19,10 +19,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     p.set_default_timeout(4000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
+    from player_fixture import player
+    player(p)
     p.goto(f"http://127.0.0.1:{server.server_port}/")
+    p.wait_for_selector("#hunter")
     p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
     p.evaluate("""() => {
-      localStorage.setItem('vocabLab2',JSON.stringify({
+      playerStore.setItem('vocabLab2',JSON.stringify({
         custom:{'B2|Mine':[['tea','té','','I drink tea.']]},
         scores:{'B2|Mine':80},known:{'B2|Mine|tea':true}
       }))
