@@ -1,7 +1,7 @@
 const campaignKey = "hunterMeetings1";
 let best = {};
 try {
-  best = JSON.parse(localStorage.getItem(campaignKey)) || {};
+  best = JSON.parse(playerStore.getItem(campaignKey)) || {};
 } catch {}
 const number = (n) => String(n + 1).padStart(2, "0");
 const unlocked = (n) => n === 0 || best[n - 1] >= 5;
@@ -160,7 +160,7 @@ function chapterResult() {
   best[n] = Math.max(best[n] || 0, total);
   renderChapters();
   try {
-    localStorage.setItem(campaignKey, JSON.stringify(best));
+    playerStore.setItem(campaignKey, JSON.stringify(best));
   } catch {
     storageFailed = true;
   }

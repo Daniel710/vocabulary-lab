@@ -23,7 +23,7 @@ const historyKey = "hunterVocabularyV3";
 let progress = {},
   storageFailed = false;
 try {
-  progress = JSON.parse(localStorage.getItem(historyKey)) || {};
+  progress = JSON.parse(playerStore.getItem(historyKey)) || {};
 } catch {
   storageFailed = true;
 }
@@ -101,7 +101,7 @@ function recordMission() {
     stats.sentence = sentence;
   }
   try {
-    localStorage.setItem(historyKey, JSON.stringify(progress));
+    playerStore.setItem(historyKey, JSON.stringify(progress));
   } catch {
     storageFailed = true;
   }

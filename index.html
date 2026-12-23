@@ -207,9 +207,11 @@
   <main>
     <small>YOUR ENGLISH STUDIO</small>
     <h1>Vocabulary Lab</h1>
+    <a hidden id="profile" href="account.html">Sign in to sync</a>
     <div id="app"></div>
     <p id="notice" aria-live="polite"></p>
   </main>
+    <script src="cloud-config.js"></script><script src="supabase.js"></script><script src="player.js"></script>
   <script src="word-data.js"></script><script src="relations.js"></script><script src="data.js"></script>
   <script src="art.js"></script>
   <script>
@@ -219,7 +221,7 @@
     try {
       Object.assign(
         store,
-        JSON.parse(localStorage.getItem("vocabLab2") || "{}"),
+        JSON.parse(playerStore.getItem("vocabLab2") || "{}"),
       );
     } catch {}
     let level = "B2",
@@ -231,7 +233,7 @@
       choices = [];
     const save = () => {
       try {
-        localStorage.setItem("vocabLab2", JSON.stringify(store));
+        playerStore.setItem("vocabLab2", JSON.stringify(store));
       } catch {
         $("notice").textContent = "Storage unavailable in this browser.";
       }
@@ -281,7 +283,7 @@
       app.innerHTML = `<p>Choose your level and a topic.</p><nav>${["A1", "A2", "B1", "B2", "C1"].map((l) => `<button data-level="${l}" class="${l === level ? "active" : ""}">${l}</button>`).join("")}</nav><a id="hunter" href="hunter.html#${level}"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#57fbff" stroke-width="2"><circle cx="21" cy="21" r="15"/><path d="M21 0v13m0 16v13M0 21h13m16 0h13"/><circle cx="21" cy="21" r="3" fill="#ff4faf" stroke="none"/></svg><span><strong>Word Hunter 3D</strong><small>${level} · Shoot words to build sentences</small></span><span>›</span></a><div class="row">${level==="B2"?'<a href="hunter.html#B2/meetings">Chapter 1 · Meetings and Discussions</a>':""}<a href="hunter.html#${level}/collection">My Vocabulary · Word Hunter</a><a href="words.html">Word connections · B2</a></div><div class="topics">${topics()
         .map(
           (t) =>
-            `<button class="topic" data-topic="${esc(t)}">${ICONS[t] || "📚"}<b>${esc(t)}</b><small>${(DATA[level]?.[t] || []).length + (store.custom[level + "|" + t] || []).length} words · ${store.scores[level + "|" + t] ?? "–"} best</small></button>`,
+            `<button class="topic" data-topic="${esc(t)}">${ICONS[t] || "📚"}<b>${esc(t)}</b><small>${(DATA[level]?.[t] || []).length + (store.custom[level + "|" + t] || []).length} words · ${esc(String(store.scores[level + "|" + t] ?? "–"))} best</small></button>`,
         )
         .join(
           "",

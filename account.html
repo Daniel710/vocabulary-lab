@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Account · Vocabulary Lab</title>
+  <style>
+    body {
+      background: #f3f7f6;
+      color: #122d31;
+      font: 16px/1.5 system-ui;
+      margin: 0;
+    }
+    main {
+      margin: 6vh auto;
+      max-width: 430px;
+      padding: 24px;
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #006960;
+    }
+    button,
+    input {
+      font: inherit;
+      border-radius: 12px;
+      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 6px 0;
+      border: 1px solid #719791;
+    }
+    button {
+      background: #006960;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #logout {
+      background: white;
+      color: #006960;
+    }
+    #status {
+      background: #deeeeb;
+      padding: 14px;
+      border-radius: 12px;
+    }
+  </style>
+  <main id="account">
+    <a href="index.html">‹ Vocabulary Lab</a>
+    <h1>Player account</h1>
+    <p id="status" role="status">Guest mode · Cloud sync is not configured.</p>
+    <form id="login" hidden>
+      <label
+        >Email<input type="email" required id="email" autocomplete="email"
+      /></label>
+      <button>Send sign-in link</button
+      ><button type="button" id="google" hidden>Continue with Google</button>
+      <p>
+        Signing in saves your scores, chapter progress, word history and custom
+        vocabulary to your account. Guest saves stay separate.
+      </p>
+    </form>
+    <section id="signed" hidden>
+      <strong id="identity"></strong>
+      <div id="conflict" hidden>
+        <p>
+          Both copies changed. Keep one full copy, including your vocabulary and
+          scores.
+        </p>
+        <button id="cloud">Keep cloud copy</button
+        ><button id="local">Keep this device’s copy</button>
+      </div>
+      <button hidden id="import">
+        Copy this device’s guest progress into my account
+      </button>
+      <button id="retry">Sync now</button>
+      <button id="logout">Sign out on this device</button>
+      <p>
+        Sign out before sharing this device. Progress stays available offline
+        while signed in.
+      </p>
+    </section>
+  </main>
+  <script src="cloud-config.js"></script>
+  <script src="supabase.js"></script>
+  <script src="player.js"></script>
+</html>
