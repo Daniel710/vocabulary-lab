@@ -20,6 +20,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
     p.on("pageerror", lambda error: errors.append(str(error)))
 
     def auth(route):
+        if "/settings" in route.request.url:
+            return route.fulfill(json={"external": {"google": True}})
         if "logout" in route.request.url:
             return route.fulfill(status=204)
         data = route.request.post_data_json
@@ -42,7 +44,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
     p.click("#profile")
     p.locator("#login").wait_for()
     p.screenshot(path="/tmp/signin.png")
+    assert p.locator("#guest").count() == 0
+    expect(p.locator("#google")).to_be_visible()
     p.click("#signup")
+    expect(p.locator("#google")).to_be_visible()
     p.fill("#email","one@example.org")
     p.fill("#password","temporary-test")
     p.click("#show")

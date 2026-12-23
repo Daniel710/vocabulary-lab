@@ -179,11 +179,10 @@
     #status:empty {
       display: none;
     }
-    #guest {
-      display: block;
-      text-align: center;
-      padding: 16px;
-      font-size: 15px;
+    #google {
+      margin-top: 18px;
+      background: white;
+      border: 1px solid #becdc6;
     }
     #identity {
       display: block;
@@ -267,6 +266,7 @@
               Create account
             </button>
           </nav>
+          <button type="button" id="google" hidden>Continue with Google</button>
           <label for="email">Email address</label>
           <input
             id="email"
@@ -300,7 +300,6 @@
           <button class="secondary" type="button" id="magic">
             Email me a sign-in link
           </button>
-          <button type="button" id="google" hidden>Continue with Google</button>
         </form>
         <p id="status" role="status">Checking account…</p>
         <section id="signed" hidden>
@@ -328,7 +327,6 @@
         </section>
       </div>
     </article>
-    <a id="guest" href="index.html" hidden>Continue as guest →</a>
   </main>
   <script src="cloud-config.js"></script>
   <script src="supabase.js"></script>

@@ -273,7 +273,22 @@ const playerStore = (() => {
     }
     get("login").onsubmit = run(() => authenticate(false));
     get("magic").onclick = () => authenticate(true);
-    get("google").hidden = !cloudConfig.google;
+    async function checkGoogle() {
+      try {
+        const response = await fetch(cloudConfig.url + "/auth/v1/settings", {
+          headers: { apikey: cloudConfig.publishableKey },
+          cache: "no-store",
+        });
+        if (response.ok) {
+          const settings = await response.json();
+          get("google").hidden = settings.external?.google !== true;
+        }
+      } catch {
+        // Email sign-in remains available if provider discovery fails.
+        get("google").hidden = true;
+      }
+    }
+    if (!id) addEventListener("online", checkGoogle);
     get("google").onclick = run(async () =>
       check(
         await client.auth.signInWithOAuth({
@@ -325,7 +340,7 @@ const playerStore = (() => {
       }
       get("login").hidden = !!id;
       get("signed").hidden = !id;
-      get("guest").hidden = !!id;
+      if (!id) checkGoogle();
       status(id ? "Loading…" : "");
       if (id) {
         get("heading").textContent = "Your progress";

@@ -9,7 +9,7 @@ the UMD build from @supabase/supabase-js 2.121.0 (see SUPABASE-LICENSE.txt).
 2. Enable email and password signup with email confirmation and magic links. Configure custom SMTP before inviting external players. Set the production Site URL and allow the exact
    /account.html callback for each trusted deployment. Open the link in the
    same browser and profile that requested it. For Google, configure the provider
-   in Supabase Auth and its Supabase callback in Google before setting google to true.
+   in Supabase Auth and its Supabase callback in Google Cloud Console. The app checks the enabled providers at login.
 3. Fill in url and publishableKey in cloud-config.js. The file is public.
    Keep service role credentials, secret keys and OAuth secrets out of the repository.
    Increment the service worker cache version on subsequent configuration changes.
