@@ -5,8 +5,8 @@ const level = $("level"),
 let custom = {},
   record = 0;
 try {
-  custom = JSON.parse(localStorage.getItem("vocabLab2") || "{}").custom || {};
-  record = Number(localStorage.getItem("hunterBest")) || 0;
+  custom = JSON.parse(playerStore.getItem("vocabLab2") || "{}").custom || {};
+  record = Number(playerStore.getItem("hunterBest")) || 0;
 } catch {}
 const shuffle = (list) => {
   for (let i = list.length - 1; i > 0; i--) {
@@ -447,7 +447,7 @@ function finish() {
   paused = false;
   record = Math.max(record, score);
   try {
-    localStorage.setItem("hunterBest", record);
+    playerStore.setItem("hunterBest", record);
   } catch {}
   $("record").textContent = "PERSONAL BEST  ·  " + record + " XP";
   showMenu("WORD HUNTER / 3.0", "");
