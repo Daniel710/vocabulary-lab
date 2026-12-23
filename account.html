@@ -1,87 +1,334 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
+  <meta charset="utf-8" />
+  <meta
     name="viewport"
-    content="width=device-width,initial-scale=1"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
   />
-  <title>Account · Vocabulary Lab</title>
+  <meta name="theme-color" content="#f4f5ef" />
+  <title>Player account · Vocabulary Lab</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
     body {
-      background: #f3f7f6;
-      color: #122d31;
-      font: 16px/1.5 system-ui;
       margin: 0;
+      background: #f4f5ef;
+      color: #123d34;
+      font: 16px/1.5 system-ui;
     }
     main {
-      margin: 6vh auto;
-      max-width: 430px;
-      padding: 24px;
-      overflow-wrap: anywhere;
+      width: min(100%, 500px);
+      margin: auto;
+      padding: max(16px, env(safe-area-inset-top)) 16px
+        max(24px, env(safe-area-inset-bottom));
     }
     a {
-      color: #006960;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      gap: 10px;
+      letter-spacing: -0.5px;
+    }
+    article {
+      background: white;
+      border: 1px solid #dce6db;
+      border-radius: 26px;
+      box-shadow: 0 16px 42px #153c3310;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    header {
+      position: relative;
+      background: #123f36;
+      color: #fff;
+      padding: 26px;
+      isolation: isolate;
+    }
+    header svg {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      width: 33%;
+      z-index: -1;
+    }
+    header small {
+      font-weight: 700;
+      color: #c2ec92;
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+    h1 {
+      margin: 6px 0;
+      font-size: clamp(24px, 6vw, 32px);
+      line-height: 1.1;
+      letter-spacing: -1px;
+      max-width: 74%;
+    }
+    header p {
+      font-size: 14px;
+      color: #e2efe6;
+      margin: 10px 0 0;
+      width: 70%;
+    }
+    .content {
+      padding: 24px;
+    }
+    nav,
+    .metrics {
+      display: flex;
+      gap: 4px;
+      background: #edf2ed;
+      padding: 4px;
+      border-radius: 14px;
     }
     button,
-    input {
+    input,
+    .primary {
       font: inherit;
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 11px;
+      min-height: 48px;
       width: 100%;
-      box-sizing: border-box;
-      margin: 6px 0;
-      border: 1px solid #719791;
+      padding: 11px 13px;
     }
-    button {
-      background: #006960;
-      color: white;
-      font-weight: 600;
+    button,
+    .primary {
       cursor: pointer;
+      font-weight: 650;
+      background: #edf3ef;
+      color: #163c33;
+      border: 0;
+      text-align: center;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    nav button {
+      font-size: 14px;
+      background: none;
+      min-height: 44px;
+      padding: 8px 2px;
+    }
+    nav [aria-pressed="true"] {
+      background: white;
+      box-shadow: 0 2px 6px #153c331c;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      margin: 17px 0 6px;
+    }
+    input {
+      border: 1px solid #becdc6;
+      color: inherit;
+      background: white;
+    }
+    :focus-visible {
+      outline: 3px solid #33937d;
+      outline-offset: 2px;
+    }
+    .password {
+      position: relative;
+    }
+    .password input {
+      padding-right: 72px;
+    }
+    #show {
+      position: absolute;
+      right: 3px;
+      top: 1px;
+      font-size: 14px;
+      width: 62px;
+    }
+    .primary {
+      display: block;
+      background: #14634e;
+      color: white;
+      margin-top: 20px;
+    }
+    .secondary {
+      font-size: 14px;
+      background: none;
+      color: #14634e;
+    }
+    #magic {
+      margin-top: 6px;
+    }
+    #status,
+    .note {
+      font-size: 14px;
+      color: #50675f;
+      margin: 10px 0;
+    }
+    #status:not(:empty) {
+      background: #eff6e9;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    #status:empty {
+      display: none;
+    }
+    #guest {
+      display: block;
+      text-align: center;
+      padding: 16px;
+      font-size: 15px;
+    }
+    #identity {
+      display: block;
+      overflow-wrap: anywhere;
+      margin-bottom: 14px;
+    }
+    .metrics {
+      justify-content: space-around;
+      text-align: center;
+      padding: 16px 4px;
+      font-size: 12px;
+    }
+    .metrics b {
+      display: block;
+      font-size: 22px;
+    }
+    #signed button {
+      margin-top: 10px;
     }
     #logout {
-      background: white;
-      color: #006960;
+      color: #943b2a;
     }
-    #status {
-      background: #deeeeb;
-      padding: 14px;
-      border-radius: 12px;
+    @media (max-width: 380px) {
+      header,
+      .content {
+        padding: 16px;
+      }
+      main {
+        padding-inline: 10px;
+      }
+    }
+    @media (min-height: 850px) {
+      main {
+        padding-top: 6vh;
+      }
     }
   </style>
   <main id="account">
-    <a href="index.html">‹ Vocabulary Lab</a>
-    <h1>Player account</h1>
-    <p id="status" role="status">Guest mode · Cloud sync is not configured.</p>
-    <form id="login" hidden>
-      <label
-        >Email<input type="email" required id="email" autocomplete="email"
-      /></label>
-      <button>Send sign-in link</button
-      ><button type="button" id="google" hidden>Continue with Google</button>
-      <p>
-        Signing in saves your scores, chapter progress, word history and custom
-        vocabulary to your account. Guest saves stay separate.
-      </p>
-    </form>
-    <section id="signed" hidden>
-      <strong id="identity"></strong>
-      <div id="conflict" hidden>
-        <p>
-          Both copies changed. Keep one full copy, including your vocabulary and
-          scores.
-        </p>
-        <button id="cloud">Keep cloud copy</button
-        ><button id="local">Keep this device’s copy</button>
+    <a class="brand" href="index.html"
+      ><span aria-hidden="true">←</span> Vocabulary Lab</a
+    >
+    <article>
+      <header>
+        <small>PLAYER ACCOUNT</small>
+        <h1 id="heading">Welcome back</h1>
+        <p id="subtitle">Pick up where you left off on any device.</p>
+        <svg viewBox="0 0 150 155" aria-hidden="true">
+          <circle cx="105" cy="80" r="85" fill="#235447" />
+          <g transform="rotate(16 90 80)">
+            <rect x="54" y="33" width="75" height="96" rx="11" fill="#ffa779" />
+          </g>
+          <g transform="rotate(-10 65 80)">
+            <rect x="23" y="32" width="78" height="96" rx="11" fill="#cdf29b" />
+            <path
+              d="M45 89L61 51H66L81 89M51 77H75"
+              stroke="#123f36"
+              stroke-width="7"
+              stroke-linejoin="round"
+              fill="none"
+            />
+            <path
+              d="M42 101H82M42 110H65"
+              stroke="#538361"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            d="M110 9Q111 26 127 27Q111 28 110 45Q109 28 93 27Q109 26 110 9M21 108Q22 120 33 121Q22 122 21 134Q20 122 9 121Q20 120 21 108"
+            fill="white"
+          />
+        </svg>
+      </header>
+      <div class="content">
+        <form id="login" hidden>
+          <nav aria-label="Account options">
+            <button type="button" id="signin" aria-pressed="true">
+              Sign in
+            </button>
+            <button type="button" id="signup" aria-pressed="false">
+              Create account
+            </button>
+          </nav>
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            required
+            autocomplete="email"
+            autocapitalize="none"
+            placeholder="you@example.com"
+          />
+          <label for="password">Password</label>
+          <div class="password">
+            <input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password"
+            /><button
+              class="secondary"
+              id="show"
+              type="button"
+              aria-controls="password"
+            >
+              Show
+            </button>
+          </div>
+          <p class="note" id="hint" hidden>
+            Use at least 8 characters. Check your inbox to confirm your email
+            after signing up.
+          </p>
+          <button class="primary" id="submitAuth">Sign in →</button>
+          <button class="secondary" type="button" id="magic">
+            Email me a sign-in link
+          </button>
+          <button type="button" id="google" hidden>Continue with Google</button>
+        </form>
+        <p id="status" role="status">Checking account…</p>
+        <section id="signed" hidden>
+          <strong id="identity"></strong>
+          <div class="metrics">
+            <span><b id="levels">0</b>Levels done</span
+            ><span><b id="saved">0</b>Saved words</span
+            ><span><b id="xp">0</b>Best XP</span>
+          </div>
+          <div id="conflict" hidden>
+            <p>
+              Both copies changed. Keep one full copy, including your vocabulary
+              and scores.
+            </p>
+            <button id="cloud">Keep cloud copy</button
+            ><button id="local">Keep this device’s copy</button>
+          </div>
+          <button hidden id="import">
+            Copy guest progress into my account
+          </button>
+          <a href="index.html" class="primary">Continue learning →</a>
+          <button id="retry">Sync now</button>
+          <button class="secondary" id="logout">Sign out on this device</button>
+          <p class="note">Sign out before sharing this device.</p>
+        </section>
       </div>
-      <button hidden id="import">
-        Copy this device’s guest progress into my account
-      </button>
-      <button id="retry">Sync now</button>
-      <button id="logout">Sign out on this device</button>
-      <p>
-        Sign out before sharing this device. Progress stays available offline
-        while signed in.
-      </p>
-    </section>
+    </article>
+    <a id="guest" href="index.html" hidden>Continue as guest →</a>
   </main>
   <script src="cloud-config.js"></script>
   <script src="supabase.js"></script>

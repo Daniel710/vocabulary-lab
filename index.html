@@ -116,6 +116,8 @@
     a {
       color: #173c36;
     }
+    #profile:not([hidden]) { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;background:#e0ecdf;border:1px solid #c6ddc9;border-radius:14px;font-size:15px;font-weight:650;text-decoration:none;overflow-wrap:anywhere }
+    #profile::before {content:"";width:26px;height:26px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 35%,#d9f3ad 19%,transparent 21%),radial-gradient(circle at 50% 94%,#d9f3ad 34%,transparent 36%),#195346}
     #notice {
       font-size: 13px;
     }
@@ -207,7 +209,7 @@
   <main>
     <small>YOUR ENGLISH STUDIO</small>
     <h1>Vocabulary Lab</h1>
-    <a hidden id="profile" href="account.html">Sign in to sync</a>
+    <a hidden id="profile" href="account.html">Sign in or create account →</a>
     <div id="app"></div>
     <p id="notice" aria-live="polite"></p>
   </main>

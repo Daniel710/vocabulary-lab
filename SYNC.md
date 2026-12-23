@@ -6,7 +6,7 @@ the UMD build from @supabase/supabase-js 2.121.0 (see SUPABASE-LICENSE.txt).
 ## Enable on a test deployment
 
 1. Run progress.sql once in the selected Supabase project. Confirm Row Level Security is enabled.
-2. Enable email magic links. Set the production Site URL and allow the exact
+2. Enable email and password signup with email confirmation and magic links. Configure custom SMTP before inviting external players. Set the production Site URL and allow the exact
    /account.html callback for each trusted deployment. Open the link in the
    same browser and profile that requested it. For Google, configure the provider
    in Supabase Auth and its Supabase callback in Google before setting google to true.
@@ -27,6 +27,6 @@ during play. Concurrent edits require choosing a complete copy. This can discard
 progress on the other device. Use one tab at a time. Sign out before sharing
 a browser. Clearing site data discards pending changes.
 
-Run python tests/sync.py from the repo root with Playwright and Chromium.
+Run python tests/accounts.py and python tests/sync.py from the repo root with Playwright and Chromium.
 It exercises the real browser library with mock sessions and REST responses.
 It does not validate production Auth or database policies.
