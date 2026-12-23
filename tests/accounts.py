@@ -19,7 +19,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
     errors = []
     p.on("pageerror", lambda error: errors.append(str(error)))
 
+    active = {}
     def auth(route):
+        if route.request.url.endswith("/user"):
+            return route.fulfill(json=active)
         if "/settings" in route.request.url:
             return route.fulfill(json={"external": {"google": True}})
         if "logout" in route.request.url:
@@ -30,6 +33,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
             return route.fulfill(json=user)
         if data["password"] == "wrong":
             return route.fulfill(status=400,json={"code":"invalid_credentials","message":"Invalid"})
+        active.update(user)
         route.fulfill(json=dict(access_token="test",refresh_token="test",expires_in=3600,
                                 token_type="bearer",user=user))
 
@@ -40,8 +44,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
 
     p.route("**/auth/v1/**",auth)
     p.route("**/rest/v1/player_progress*",progress)
-    p.goto(f"http://127.0.0.1:{server.server_port}/")
-    p.click("#profile")
+    base = f"http://127.0.0.1:{server.server_port}/"
+    for path in ("","index.html","hunter.html#B2/meetings","words.html#charge"):
+        p.goto(base+path)
+        p.wait_for_url("**/account.html")
+        expect(p.locator("#login")).to_be_visible()
+        assert not p.locator("#app,#menu,#list").count()
     p.locator("#login").wait_for()
     p.screenshot(path="/tmp/signin.png")
     assert p.locator("#guest").count() == 0
@@ -67,7 +75,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Quiet) as server, sync_playwright() a
         p.set_viewport_size({"width":320,"height":568})
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         p.screenshot(path="/tmp/signed.png",full_page=True)
+        p.click(".primary[href]")
+        p.locator("#hunter").wait_for()
+        p.click("#profile")
+        expect(p.locator("#xp")).to_have_text(xp)
         p.click("#logout")
         p.locator("#login").wait_for()
+    p.goto(base+"hunter.html")
+    expect(p.locator("#login")).to_be_visible()
+    # A locally edited player id must not grant access to another account.
+    p.evaluate("""localStorage['lab-session']=JSON.stringify({access_token:'test',refresh_token:'test',
+      expires_at:Date.now()/1000+3600,user:{id:'other',email:'other@example.org'}})""")
+    p.goto(base+"words.html")
+    expect(p.locator("#login")).to_be_visible()
     assert not errors,errors
     browser.close()

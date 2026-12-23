@@ -19,7 +19,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server, sync_playwri
     p.set_default_timeout(4000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
+    from player_fixture import player
+    player(p)
     p.goto(f"http://127.0.0.1:{server.server_port}/")
+    p.wait_for_selector("#hunter")
     p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
     p.add_init_script("""window.lines=[];speechSynthesis.speak=u=>lines.push(u.text);""")
     p.reload()

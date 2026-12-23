@@ -1,20 +1,14 @@
 // Guest keys remain untouched. A signed-in profile is one atomic local snapshot.
-const playerStore = (() => {
+function startPlayer(client, user, authKey) {
   const keys = [
     "vocabLab2",
     "hunterMeetings1",
     "hunterBest",
     "hunterVocabularyV3",
   ];
-  const authKey = "lab-session";
-  const enabled = !!(cloudConfig.url && cloudConfig.publishableKey);
   const account = document.getElementById("account");
   const link = document.getElementById("profile");
-  let id, email;
-  try {
-    if (enabled)
-      ({ id, email } = JSON.parse(localStorage.getItem(authKey))?.user || {});
-  } catch {}
+  const { id, email } = user || {};
   const key = "lab-player-" + id;
   const read = () =>
     JSON.parse(localStorage.getItem(key)) || { revision: 0, saves: {} };
@@ -33,10 +27,11 @@ const playerStore = (() => {
   }
   const store = {
     getItem(name) {
-      return id ? read().saves[name] : localStorage.getItem(name);
+      if (!id) throw Error("Sign in required");
+      return read().saves[name];
     },
     setItem(name, value) {
-      if (!id) return localStorage.setItem(name, value);
+      if (!id) throw Error("Sign in required");
       const state = read();
       state.saves[name] = String(value);
       state.dirty = true;
@@ -57,11 +52,6 @@ const playerStore = (() => {
     document.getElementById("xp").textContent =
       Number(store.getItem("hunterBest")) || 0;
   }
-  if (!enabled) {
-    if (account)
-      status("Accounts are unavailable. You can still play as a guest.");
-    return store;
-  }
   if (link) link.hidden = false;
   let interacting = false;
   for (const event of ["pointerdown", "keydown", "input"])
@@ -80,18 +70,6 @@ const playerStore = (() => {
   addEventListener("pageshow", (event) => {
     if (event.persisted) location.reload();
   });
-  if (!account && !id) return store;
-  const client = supabase.createClient(
-    cloudConfig.url,
-    cloudConfig.publishableKey,
-    {
-      auth: {
-        storageKey: authKey,
-        flowType: "pkce",
-        detectSessionInUrl: !!account,
-      },
-    },
-  );
   const table = () => client.from("player_progress");
   const get = (name) => document.getElementById(name);
   function check(result) {
@@ -333,11 +311,6 @@ const playerStore = (() => {
     get("local").onclick = () => choose(true);
     get("cloud").onclick = () => choose(false);
     run(async () => {
-      const session = check(await client.auth.getSession()).session;
-      if (session?.user.id !== id) {
-        location.replace(redirectTo);
-        return;
-      }
       get("login").hidden = !!id;
       get("signed").hidden = !id;
       if (!id) checkGoogle();
@@ -347,10 +320,10 @@ const playerStore = (() => {
         get("subtitle").textContent = "Your personal Vocabulary Lab record.";
       }
       if (id) {
-        get("identity").textContent = session.user.email;
+        get("identity").textContent = email;
         await sync();
       }
     })();
   } else sync();
   return store;
-})();
+}

@@ -1,6 +1,11 @@
 # Player sync
 
-Guest mode works with blank cloud-config.js settings. The local browser client is
+Sign-in is required on every app screen. Guest keys are only used for one-time import.
+Online visits verify the user with Supabase. Offline visits verify an unexpired
+access token with the public JWKS in cloud-config.js. Refresh these public keys
+when rotating the project signing keys. Reconnect to renew an expired session.
+Static learning assets are public. Player records are protected by database RLS.
+ The local browser client is
 the UMD build from @supabase/supabase-js 2.121.0 (see SUPABASE-LICENSE.txt).
 
 ## Enable on a test deployment
