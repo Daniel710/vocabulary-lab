@@ -1,4 +1,4 @@
-const CACHE = "vocab-lab-v11";
+const CACHE = "vocab-lab-v12";
 const files = [
   "./account.html",
   "./player.js",
@@ -50,6 +50,7 @@ self.addEventListener("activate", (event) =>
       await caches.delete("vocab-lab-v8");
       await caches.delete("vocab-lab-v9");
       await caches.delete("vocab-lab-v10");
+      await caches.delete("vocab-lab-v11");
       await self.clients.claim();
     })(),
   ),
