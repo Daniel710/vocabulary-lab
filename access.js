@@ -55,11 +55,23 @@
       throw Error("Invalid player");
     return user;
   }
-  let user;
-  try {
+  async function currentPlayer() {
+    // Never wait on session restoration on the first visit. Keep OAuth and
+    // email callbacks on the normal SDK path even with empty storage.
+    if (!location.search && !location.hash && !localStorage.getItem(authKey))
+      return null;
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
-    user = await verify(data.session);
+    return verify(data.session);
+  }
+  let user, timer;
+  try {
+    user = await Promise.race([
+      currentPlayer(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Session timed out")), 8000);
+      }),
+    ]);
   } catch {
     if (!account) return lock();
     startPlayer(client, null, authKey);
@@ -67,6 +79,8 @@
       "We couldn’t verify your session. Reconnect and sign in again.";
 
     return;
+  } finally {
+    clearTimeout(timer);
   }
   if (!user && !account) return lock();
   window.playerStore = startPlayer(client, user, authKey);

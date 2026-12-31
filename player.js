@@ -311,6 +311,7 @@ function startPlayer(client, user, authKey) {
     get("local").onclick = () => choose(true);
     get("cloud").onclick = () => choose(false);
     run(async () => {
+      get("reloadAccount").hidden = true;
       get("login").hidden = !!id;
       get("signed").hidden = !id;
       if (!id) checkGoogle();
